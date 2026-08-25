@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خارطة طريق | هندسة الفضاء والهاردوير</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #04080f;
+    --bg2: #080d1a;
+    --panel: #0b1120;
+    --border: #1a2540;
+    --accent: #00d4ff;
+    --accent2: #ff6b2b;
+    --accent3: #7c3aed;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --glow: 0 0 30px rgba(0,212,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 80%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 90%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 15%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(2px 2px at 45% 55%, rgba(0,212,255,0.3) 0%, transparent 100%),
+      radial-gradient(2px 2px at 25% 35%, rgba(124,58,237,0.3) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(4,8,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .nav-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .nav-tab {
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+
+  .nav-tab:hover, .nav-tab.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,212,255,0.08);
+  }
+
+  .nav-contact {
+    padding: 6px 16px;
+    border: 1px solid rgba(0,212,255,0.4);
+    background: rgba(0,212,255,0.08);
+    color: var(--accent);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .nav-contact:hover {
+    background: var(--accent);
+    color: #04080f;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    padding: 140px 24px 60px;
+    text-align: center;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    padding: 6px 18px;
+    border: 1px solid var(--accent);
+    border-radius: 100px;
+    font-size: 12px;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+    animation: pulse-border 3s infinite;
+  }
+
+  @keyframes pulse-border {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0,212,255,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(0,212,255,0); }
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 span.grad {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent3) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 600px;
+    margin: 0 auto 40px;
+    line-height: 1.8;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 40px;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 2rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* PROGRESS BAR */
+  .progress-section {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto 60px;
+    padding: 0 24px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent3), var(--accent));
+    width: 0%;
+    transition: width 1.5s ease;
+  }
+
+  /* CONTENT */
+  .content {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* SECTION */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* PHASE CARDS */
+  .phase {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--panel);
+    margin-bottom: 32px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .phase:hover { border-color: rgba(0,212,255,0.3); }
+
+  .phase-header {
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+  }
+
+  .phase-header:hover { background: rgba(0,212,255,0.04); }
+
+  .phase-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .phase-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    flex: 1;
+  }
+
+  .phase-meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .phase-duration {
+    font-size: 12px;
+    color: var(--gold);
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.3);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  .phase-toggle {
+    color: var(--muted);
+    font-size: 18px;
+    transition: transform 0.3s;
+  }
+
+  .phase.open .phase-toggle { transform: rotate(180deg); }
+
+  .phase-body {
+    display: none;
+    padding: 0 28px 28px;
+  }
+
+  .phase.open .phase-body { display: block; }
+
+  /* TOPICS GRID */
+  .topics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .topic-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    background: var(--bg2);
+    transition: all 0.2s;
+  }
+
+  .topic-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: var(--glow);
+  }
+
+  .topic-icon { font-size: 1.5rem; margin-bottom: 8px; }
+
+  .topic-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .topic-en {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .topic-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* RESOURCES */
+  .resources-title {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin: 20px 0 12px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .resource-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    text-decoration: none;
+    color: var(--text);
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+
+  .resource-link:hover {
+    border-color: var(--accent2);
+    color: var(--accent2);
+    background: rgba(255,107,43,0.06);
+  }
+
+  .resource-type {
+    font-size: 9px;
+    font-family: 'Space Mono', monospace;
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .rt-video { background: rgba(255,0,0,0.2); color: #ff4444; }
+  .rt-book { background: rgba(16,185,129,0.2); color: var(--green); }
+  .rt-course { background: rgba(124,58,237,0.2); color: #a78bfa; }
+  .rt-tool { background: rgba(245,158,11,0.2); color: var(--gold); }
+  .rt-site { background: rgba(0,212,255,0.2); color: var(--accent); }
+
+  /* SEARCH TERMS */
+  .search-terms {
+    background: rgba(0,212,255,0.04);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+
+  .search-terms-title {
+    font-size: 11px;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+
+  .terms-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .term {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    cursor: copy;
+    transition: all 0.2s;
+    user-select: all;
+  }
+
+  .term:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,212,255,0.08);
+  }
+
+  /* TIMELINE VIEW */
+  .timeline {
+    position: relative;
+    padding-right: 40px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    right: 12px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent3), var(--accent), var(--accent2));
+    border-radius: 2px;
+  }
+
+  .tl-item {
+    position: relative;
+    padding: 0 0 32px 0;
+  }
+
+  .tl-dot {
+    position: absolute;
+    right: -35px;
+    top: 4px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--bg);
+    box-shadow: 0 0 10px rgba(0,212,255,0.5);
+  }
+
+  .tl-period {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .tl-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .tl-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* TOOLS */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .tool-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: var(--bg2);
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .tool-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(245,158,11,0.1);
+    transform: translateY(-2px);
+  }
+
+  .tool-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  .tool-use {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .tool-free {
+    display: inline-block;
+    font-size: 9px;
+    padding: 2px 6px;
+    background: rgba(16,185,129,0.15);
+    color: var(--green);
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+
+  /* CHECKLIST */
+  .checklist {
+    list-style: none;
+  }
+
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .checklist li:last-child { border-bottom: none; }
+
+  .check-box {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+
+  .check-box.checked {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+
+  .check-text.checked { text-decoration: line-through; color: var(--muted); }
+
+  /* SECTION HEADERS */
+  .sec-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .sec-header h2 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .sec-header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* SEARCH BOX */
+  .search-box {
+    position: relative;
+    max-width: 500px;
+    margin: 0 auto 40px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 12px 20px 12px 44px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    direction: rtl;
+  }
+
+  .search-input:focus { border-color: var(--accent); }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 40px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.8rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* CONTACT FOOTER */
+  .contact-footer {
+    position: relative;
+    z-index: 1;
+    margin-top: 40px;
+    padding: 72px 24px 0;
+    border-top: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .contact-footer::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: min(700px, 90%);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent3), var(--accent2), transparent);
+  }
+
+  .contact-wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .contact-eyebrow {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.35);
+    background: rgba(0,212,255,0.06);
+    border-radius: 100px;
+    padding: 6px 16px;
+    margin-bottom: 20px;
+  }
+
+  .contact-title {
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+
+  .contact-title span.grad {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent3) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .contact-sub {
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 480px;
+    margin: 0 auto 44px;
+    line-height: 1.8;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 56px;
+  }
+
+  .contact-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 28px 20px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: linear-gradient(180deg, var(--panel) 0%, var(--bg2) 100%);
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+    overflow: hidden;
+  }
+
+  .contact-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120px 80px at 50% -10%, var(--card-glow, rgba(0,212,255,0.16)), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .contact-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--card-border, var(--accent));
+    box-shadow: 0 12px 30px -12px var(--card-shadow, rgba(0,212,255,0.35));
+  }
+
+  .contact-card:hover::before { opacity: 1; }
+
+  .contact-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .contact-icon {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--card-bg, rgba(0,212,255,0.1));
+    border: 1px solid var(--card-border, rgba(0,212,255,0.35));
+    color: var(--card-icon, var(--accent));
+    transition: transform 0.25s;
+  }
+
+  .contact-card:hover .contact-icon { transform: scale(1.08) rotate(-4deg); }
+  .contact-icon svg { width: 24px; height: 24px; }
+
+  .contact-label {
+    position: relative;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    text-transform: uppercase;
+  }
+
+  .contact-value {
+    position: relative;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.92rem;
+    font-weight: 700;
+    direction: ltr;
+    word-break: break-all;
+  }
+
+  .contact-card.c-phone { --card-icon: var(--green); --card-border: rgba(16,185,129,0.4); --card-bg: rgba(16,185,129,0.1); --card-glow: rgba(16,185,129,0.18); --card-shadow: rgba(16,185,129,0.3); }
+  .contact-card.c-mail  { --card-icon: var(--accent);  --card-border: rgba(0,212,255,0.4);  --card-bg: rgba(0,212,255,0.1);  --card-glow: rgba(0,212,255,0.18);  --card-shadow: rgba(0,212,255,0.3); }
+  .contact-card.c-insta { --card-icon: var(--accent2); --card-border: rgba(255,107,43,0.4); --card-bg: rgba(255,107,43,0.1); --card-glow: rgba(255,107,43,0.18); --card-shadow: rgba(255,107,43,0.3); }
+
+  .contact-cta-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+
+  .contact-cta {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 26px;
+    border-radius: 100px;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+  }
+
+  .contact-cta.primary {
+    color: #04080f;
+    background: linear-gradient(120deg, var(--accent), var(--accent3));
+    box-shadow: 0 10px 24px -10px rgba(0,212,255,0.5);
+  }
+
+  .contact-cta.ghost {
+    color: var(--text);
+    border-color: var(--border);
+    background: transparent;
+  }
+
+  .contact-cta:hover { transform: translateY(-2px); opacity: 0.92; }
+
+  .contact-bottom {
+    border-top: 1px solid var(--border);
+    padding: 22px 24px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .contact-bottom .dot { color: var(--border); }
+  .contact-bottom .brand { color: var(--accent); font-family: 'Space Mono', monospace; letter-spacing: 1px; }
+
+  @media (max-width: 700px) {
+    .contact-grid { grid-template-columns: 1fr; }
+    .contact-footer { padding-top: 56px; }
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in { animation: fadeIn 0.6s ease forwards; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.8rem; }
+    .phase-header { padding: 16px; gap: 12px; }
+    .phase-body { padding: 0 16px 20px; }
+    .topics-grid { grid-template-columns: 1fr; }
+  }
+
+  .highlight {
+    background: rgba(255,107,43,0.15);
+    border: 1px solid rgba(255,107,43,0.4);
+    border-radius: 4px;
+    padding: 0 4px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+  }
+  .badge-critical { background: rgba(239,68,68,0.2); color: #f87171; }
+  .badge-important { background: rgba(245,158,11,0.2); color: var(--gold); }
+  .badge-optional { background: rgba(100,116,139,0.2); color: var(--muted); }
+
+  /* LAPTOP SECTION */
+  .laptop-path {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    background: var(--bg2);
+    cursor: pointer;
+    transition: all 0.25s;
+    user-select: none;
+  }
+  .laptop-path:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .laptop-path.active-path {
+    border-color: var(--green);
+    background: rgba(16,185,129,0.07);
+    box-shadow: 0 0 20px rgba(16,185,129,0.1);
+  }
+
+  /* skill ring */
+  .skill-ring-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .skill-ring-wrap svg { transform: rotate(-90deg); }
+  .skill-ring-label {
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+    text-align: center;
+    max-width: 60px;
+  }
+  .skill-ring-val {
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">AEROSPACE.ROADMAP</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('roadmap')">🗺️ خارطة الطريق</button>
+    <button class="nav-tab" onclick="showSection('resources')">📚 المصادر</button>
+    <button class="nav-tab" onclick="showSection('tools')">🛠️ الأدوات</button>
+    <button class="nav-tab" onclick="showSection('terms')">🔍 مصطلحات البحث</button>
+    <button class="nav-tab" onclick="showSection('checklist')">✅ قائمة التتبع</button>
+    <button class="nav-tab" onclick="showSection('timeline')">📅 الجدول الزمني</button>
+    <button class="nav-tab" onclick="showSection('laptop')">💻 بناء لابتوب</button>
+  </div>
+  <a class="nav-contact" href="#contact">✉️ تواصل معي</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">HARDWARE · AEROSPACE · ROBOTICS</div>
+  <h1>من الصفر إلى<br><span class="grad">هندسة الفضاء والهاردوير</span></h1>
+  <p class="hero-sub">خطة شاملة ومنظّمة لإتقان Embedded Systems وMechatronics والدرون والصواريخ وهندسة الفضاء — خطوة بخطوة</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">8</div><div class="stat-label">مراحل</div></div>
+    <div class="stat"><div class="stat-num">29</div><div class="stat-label">شهراً</div></div>
+    <div class="stat"><div class="stat-num">4+</div><div class="stat-label">ساعة يومياً</div></div>
+    <div class="stat"><div class="stat-num">60+</div><div class="stat-label">مصدر تعليمي</div></div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- =================== ROADMAP =================== -->
+<div id="sec-roadmap" class="section active">
+  <div class="sec-header">
+    <h2>🗺️ خارطة الطريق</h2>
+    <p>اضغط على كل مرحلة لعرض تفاصيلها الكاملة</p>
+  </div>
+
+  <!-- PHASE 0 -->
+  <div class="phase" id="phase0">
+    <div class="phase-header" onclick="togglePhase('phase0')">
+      <span class="phase-num">PHASE 00</span>
+      <span class="phase-title">الأساس الرياضي والفيزيائي</span>
+      <div class="phase-meta">
+        <span class="phase-duration">⏱ شهران</span>
+        <span class="phase-toggle">▼</span>
+      </div>
+    </div>
+    <div class="phase-body">
+      <p style="color:var(--muted);font-size:0.85rem;margin-bottom:16px;line-height:1.7">
+        هذه المرحلة تحدد سقفك كله. لا تتجاوزها حتى لو شعرت بالملل — كل ما يأتي بعدها يبنى عليها مباشرة.
+      </p>
+      <div class="topics-grid">
+        <div class="topic-card">
+          <div class="topic-icon">∫</div>
+          <div class="topic-name">التفاضل والتكامل</div>
+          <div class="topic-en">Calculus 1 & 2</div>
+          <div class="topic-desc">المشتقات، التكامل، المتسلسلات، التطبيقات الهندسية</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">⬡</div>
+          <div class="topic-name">الجبر الخطي</div>
+          <div class="topic-en">Linear Algebra</div>
+          <div class="topic-desc">المصفوفات، المتجهات، القيم الذاتية — أساس التحكم والروبوتات</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">∂</div>
+          <div class="topic-name">المعادلات التفاضلية</div>
+          <div class="topic-en">Differential Equations</div>
+          <div class="topic-desc">ODEs، Laplace Transform — قلب نظرية التحكم</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">⚡</div>
+          <div class="topic-name">الفيزياء الميكانيكية</div>
+          <div class="topic-en">Classical Mechanics</div>
+          <div class="topic-desc">Newton، العزم، الطاقة، الديناميكيات — أساس الصواريخ والطيران</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">🔋</div>
+          <div class="topic-name">الكهرباء والمغناطيسية</div>
+          <div class="topic-en">Electromagnetism</div>
+          <div class="topic-desc">Maxwell، الدوائر، الموجات — أساس كل الإلكترونيات</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">🌡️</div>
+          <div class="topic-name">الثرموديناميكس</div>
+          <div class="topic-en">Thermodynamics</div>
+          <div class="topic-desc">قوانين الحرارة — ضرورية لفهم محركات الصواريخ والطائرات</div>
+        </div>
+      </div>
+      <div class="resources-title">// المصادر الموصى بها</div>
+      <div class="resources-grid">
+        <a href="https://www.youtube.com/c/3blue1brown" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>3Blue1Brown — Calculus & Linear Algebra</a>
+        <a href="https://www.youtube.com/user/professorleonard" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>Professor Leonard — Calculus Complete</a>
+        <a href="https://www.youtube.com/user/michelvanbiezen" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>Michel van Biezen — Physics</a>
+        <a href="https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/" target="_blank" class="resource-link"><span class="resource-type rt-course">COURSE</span>MIT OCW 18.01 — Calculus</a>
+        <a href="https://www.khanacademy.org/math/calculus-1" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>Khan Academy — Calculus</a>
+        <a href="https://www.youtube.com/@organicchemistrytutor" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>The Organic Chemistry Tutor — Physics</a>
+      </div>
+      <div class="search-terms">
+        <div class="search-terms-title">// ابحث بهذه المصطلحات</div>
+        <div class="terms-wrap">
+          <span class="term">Calculus 1 full course</span>
+          <span class="term">Linear Algebra MIT</span>
+          <span class="term">Differential Equations engineering</span>
+          <span class="term">Classical mechanics Halliday</span>
+          <span class="term">Electromagnetism tutorial</span>
+          <span class="term">Engineering physics course</span>
+          <span class="term">Laplace Transform explained</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase" id="phase1">
+    <div class="phase-header" onclick="togglePhase('phase1')">
+      <span class="phase-num">PHASE 01</span>
+      <span class="phase-title">البرمجة — Python + C + C++</span>
+      <div class="phase-meta">
+        <span class="phase-duration">⏱ شهران</span>
+        <span class="phase-toggle">▼</span>
+      </div>
+    </div>
+    <div class="phase-body">
+      <p style="color:var(--muted);font-size:0.85rem;margin-bottom:16px;line-height:1.7">
+        C/C++ هو العمود الفقري — كل Embedded System وFlight Controller ونظام صاروخ مكتوب به. Python للمحاكاة والتحليل.
+      </p>
+      <div class="topics-grid">
+        <div class="topic-card">
+          <div class="topic-icon">🐍</div>
+          <div class="topic-name">Python الأساسي</div>
+          <div class="topic-en">Python Fundamentals</div>
+          <div class="topic-desc">أسبوعان — بنية البيانات، functions، OOP، NumPy، Matplotlib</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">⚙️</div>
+          <div class="topic-name">لغة C</div>
+          <div class="topic-en">C Programming</div>
+          <div class="topic-desc">Pointers، Memory، Structs، File I/O، Bitwise Ops — الأهم على الإطلاق</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">➕</div>
+          <div class="topic-name">C++ للهاردوير</div>
+          <div class="topic-en">C++ for Embedded</div>
+          <div class="topic-desc">Classes، Templates، RAII، STL — يُستخدم في ArduPilot وPX4</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">🐧</div>
+          <div class="topic-name">Linux الأساسي</div>
+          <div class="topic-en">Linux Basics</div>
+          <div class="topic-desc">Terminal، Bash، GPIO على Linux، كل بيئات التطوير على Linux</div>
+        </div>
+      </div>
+      <div class="resources-title">// المصادر</div>
+      <div class="resources-grid">
+        <a href="https://cs50.harvard.edu/python/" target="_blank" class="resource-link"><span class="resource-type rt-course">COURSE</span>CS50P — Harvard Python (مجاني)</a>
+        <a href="https://www.youtube.com/watch?v=KJgsSFOSQv0" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>C Programming Full Course — freeCodeCamp</a>
+        <a href="https://www.youtube.com/watch?v=8jLOx1hD3_o" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>C++ Full Course — Bro Code</a>
+        <a href="https://www.learn-c.org" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>Learn-C.org — تفاعلي</a>
+        <a href="https://www.youtube.com/playlist?list=PLZjGMBjt_VVAMW53XnMtNfAQowZwMviBB" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>Linux للمبتدئين — عربي</a>
+        <a href="https://www.udemy.com/course/c-programming-for-beginners-/" target="_blank" class="resource-link"><span class="resource-type rt-course">COURSE</span>C Programming — Tim Buchalka (Udemy)</a>
+      </div>
+      <div class="search-terms">
+        <div class="search-terms-title">// ابحث بهذه المصطلحات</div>
+        <div class="terms-wrap">
+          <span class="term">C programming tutorial beginners</span>
+          <span class="term">C pointers explained</span>
+          <span class="term">C++ embedded systems</span>
+          <span class="term">CS50P Python Harvard</span>
+          <span class="term">Linux command line tutorial</span>
+          <span class="term">C memory management tutorial</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase" id="phase2">
+    <div class="phase-header" onclick="togglePhase('phase2')">
+      <span class="phase-num">PHASE 02</span>
+      <span class="phase-title">الإلكترونيات والأردوينو</span>
+      <div class="phase-meta">
+        <span class="phase-duration">⏱ 3 أشهر</span>
+        <span class="phase-toggle">▼</span>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="topics-grid">
+        <div class="topic-card">
+          <div class="topic-icon">🔌</div>
+          <div class="topic-name">دوائر كهربائية أساسية</div>
+          <div class="topic-en">Circuit Theory</div>
+          <div class="topic-desc">Ohm's Law، KVL، KCL، مقاومات، مكثفات، ملفات، Voltage Divider</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">💡</div>
+          <div class="topic-name">إلكترونيات رقمية</div>
+          <div class="topic-en">Digital Electronics</div>
+          <div class="topic-desc">Logic Gates، Flip-Flops، ADC/DAC، PWM — أساس كل microcontroller</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">🤖</div>
+          <div class="topic-name">Arduino — المشاريع العملية</div>
+          <div class="topic-en">Arduino Projects</div>
+          <div class="topic-desc">8 مشاريع متصاعدة الصعوبة تبني فيها معرفة حقيقية بالهاردوير</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">🖥️</div>
+          <div class="topic-name">تصميم PCB أساسي</div>
+          <div class="topic-en">PCB Design Basics</div>
+          <div class="topic-desc">قراءة Schematics، KiCad، تصميم أول دائرة مطبوعة</div>
+        </div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px">
+        <div style="font-size:0.85rem;font-weight:700;margin-bottom:12px;color:var(--accent)">🔬 مشاريع Arduino بالترتيب</div>
+        <div style="display:grid;gap:8px;">
+          <div style="display:flex;gap:10px;align-items:center;font-size:0.83rem"><span style="color:var(--accent);font-family:'Space Mono',monospace;font-size:10px">01</span> LED Blink + Serial Monitor</div>
+          <div style="display:flex;gap:10px;align-items:center;font-size:0.83rem"><span style="color:var(--accent);font-family:'Space Mono',monospace;font-size:10px">02</span> أزرار + حساس ضوء (LDR) + حرارة (DHT11)</div>
+          <div style="display:flex;gap:10px;align-items:center;font-size:0.83rem"><span style="color:var(--accent);font-family:'Space Mono',monospace;font-size:10px">03</span> محركات Servo + DC + PWM Control</div>
+          <div style="display:flex;gap:10px;align-items:center;font-size:0.83rem"><span style="color:var(--accent);font-family:'Space Mono',monospace;font-size:10px">04</span> شاشة LCD + Buzzer + 7-Segment</div>
+          <div style="display:flex;gap:10px;align-items:center;font-size:0.83rem"><span style="color:var(--accent);font-family:'Space Mono',monospace;font-size:10px">05</span> روبوت يتجنب العوائق — Ultrasonic HC-SR04</div>
+          <div style="display:flex;gap:10px;align-items:center;font-size:0.83rem"><span style="color:var(--accent);font-family:'Space Mono',monospace;font-size:10px">06</span> نظام إنذار + تحكم IR + Bluetooth</div>
+          <div style="display:flex;gap:10px;align-items:center;font-size:0.83rem"><span style="color:var(--accent);font-family:'Space Mono',monospace;font-size:10px">07</span> محطة طقس — BME280 + SD Card Logging</div>
+          <div style="display:flex;gap:10px;align-items:center;font-size:0.83rem"><span style="color:var(--accent);font-family:'Space Mono',monospace;font-size:10px">08</span> سيارة RC ذاتية القيادة مع حساسات متعددة</div>
+        </div>
+      </div>
+      <div class="resources-title">// المصادر</div>
+      <div class="resources-grid">
+        <a href="https://www.youtube.com/c/paulMcwhorter" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>Paul McWhorter — Arduino Tutorial Series</a>
+        <a href="https://www.youtube.com/@DroneBotWorkshop" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>DroneBot Workshop — Electronics + Arduino</a>
+        <a href="https://www.youtube.com/watch?v=fIuo9OQSJ8w" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>PCB Design with KiCad — Phil's Lab</a>
+        <a href="https://www.tinkercad.com/circuits" target="_blank" class="resource-link"><span class="resource-type rt-tool">TOOL</span>Tinkercad Circuits — محاكاة مجانية</a>
+        <a href="https://www.youtube.com/@ElectroBOOM" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>ElectroBOOM — إلكترونيات بأسلوب ممتع</a>
+        <a href="https://www.youtube.com/channel/UCHObx0WQ3DcbJmJHE5YUITA" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>EEVblog — هاردوير احترافي</a>
+      </div>
+      <div class="search-terms">
+        <div class="search-terms-title">// ابحث بهذه المصطلحات</div>
+        <div class="terms-wrap">
+          <span class="term">Arduino tutorial complete beginners</span>
+          <span class="term">KVL KCL circuit analysis</span>
+          <span class="term">PCB design KiCad tutorial</span>
+          <span class="term">Arduino obstacle avoiding robot</span>
+          <span class="term">digital electronics logic gates</span>
+          <span class="term">PWM motor control Arduino</span>
+          <span class="term">ADC DAC microcontroller</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase" id="phase3">
+    <div class="phase-header" onclick="togglePhase('phase3')">
+      <span class="phase-num">PHASE 03</span>
+      <span class="phase-title">Embedded Systems الحقيقي — STM32 + RTOS</span>
+      <div class="phase-meta">
+        <span class="phase-duration">⏱ 4 أشهر</span>
+        <span class="phase-toggle">▼</span>
+      </div>
+    </div>
+    <div class="phase-body">
+      <p style="color:var(--muted);font-size:0.85rem;margin-bottom:16px;line-height:1.7">
+        هنا تنتقل من الهواية إلى الصناعة. STM32 هو ما يُستخدم في الطائرات والسيارات والأجهزة الطبية.
+      </p>
+      <div class="topics-grid">
+        <div class="topic-card">
+          <div class="topic-icon">🧠</div>
+          <div class="topic-name">STM32 Microcontroller</div>
+          <div class="topic-en">ARM Cortex-M</div>
+          <div class="topic-desc">GPIO، Timers، Interrupts، DMA، HAL Library، STM32CubeIDE</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">📡</div>
+          <div class="topic-name">بروتوكولات الاتصال</div>
+          <div class="topic-en">Communication Protocols</div>
+          <div class="topic-desc">UART، I2C، SPI، CAN Bus، USB — ضرورية لأي نظام متكامل</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">⏱️</div>
+          <div class="topic-name">Real-Time OS</div>
+          <div class="topic-en">FreeRTOS</div>
+          <div class="topic-desc">Tasks، Queues، Semaphores، Mutexes — ما يشغّل الطائرات الحقيقية</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">📐</div>
+          <div class="topic-name">تصميم PCB متقدم</div>
+          <div class="topic-en">Advanced PCB Design</div>
+          <div class="topic-desc">تصميم PCB لـ STM32، signal integrity، Power distribution</div>
+        </div>
+      </div>
+      <div class="resources-title">// المصادر</div>
+      <div class="resources-grid">
+        <a href="https://www.youtube.com/@FastbitEmbeddedBrainAcademy" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>Fastbit Embedded Brain Academy</a>
+        <a href="https://www.youtube.com/@controllertech" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>ControllersTech — STM32 Tutorials</a>
+        <a href="https://www.youtube.com/@PhilsLab" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>Phil's Lab — STM32 + PCB Design</a>
+        <a href="https://www.digikey.com/en/maker/projects/introduction-to-rtos-solution-to-part-1-freertos/b3f84c9c9455439ca2dcb8ccfce9dec5" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>DigiKey FreeRTOS Series</a>
+        <a href="https://www.udemy.com/course/mastering-microcontroller-with-peripheral-driver-development/" target="_blank" class="resource-link"><span class="resource-type rt-course">COURSE</span>STM32 Mastery — Udemy</a>
+        <a href="https://www.amazon.com/Making-Embedded-Systems-Elecia-White/dp/1098134079" target="_blank" class="resource-link"><span class="resource-type rt-book">BOOK</span>Making Embedded Systems — Elecia White</a>
+      </div>
+      <div class="search-terms">
+        <div class="search-terms-title">// ابحث بهذه المصطلحات</div>
+        <div class="terms-wrap">
+          <span class="term">STM32 tutorial beginners HAL</span>
+          <span class="term">FreeRTOS STM32 tutorial</span>
+          <span class="term">SPI I2C UART protocol tutorial</span>
+          <span class="term">CAN bus embedded systems</span>
+          <span class="term">ARM Cortex-M programming</span>
+          <span class="term">STM32CubeIDE getting started</span>
+          <span class="term">Embedded C advanced pointers</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="phase" id="phase4">
+    <div class="phase-header" onclick="togglePhase('phase4')">
+      <span class="phase-num">PHASE 04</span>
+      <span class="phase-title">Mechatronics ونظرية التحكم</span>
+      <div class="phase-meta">
+        <span class="phase-duration">⏱ 3 أشهر</span>
+        <span class="phase-toggle">▼</span>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="topics-grid">
+        <div class="topic-card">
+          <div class="topic-icon">🎛️</div>
+          <div class="topic-name">PID Controller</div>
+          <div class="topic-en">PID Control Theory</div>
+          <div class="topic-desc">أهم مفهوم في الدرون والصواريخ — Proportional، Integral، Derivative</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">📊</div>
+          <div class="topic-name">نظرية التحكم الكلاسيكي</div>
+          <div class="topic-en">Classical Control Theory</div>
+          <div class="topic-desc">Transfer Functions، Bode Plot، Nyquist، Root Locus، Stability</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">⚙️</div>
+          <div class="topic-name">المحركات والتشغيل</div>
+          <div class="topic-en">Motors & Actuators</div>
+          <div class="topic-desc">BLDC، Stepper، Servo، H-Bridge، ESC — كل أنواع المحركات</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">🏗️</div>
+          <div class="topic-name">التصميم ثلاثي الأبعاد</div>
+          <div class="topic-en">3D CAD Design</div>
+          <div class="topic-desc">Fusion 360 أو SolidWorks — تصميم الهياكل والأجزاء الميكانيكية</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">🧮</div>
+          <div class="topic-name">MATLAB / Simulink</div>
+          <div class="topic-en">Simulation & Control</div>
+          <div class="topic-desc">محاكاة أنظمة التحكم قبل تطبيقها على الهاردوير الحقيقي</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">🦾</div>
+          <div class="topic-name">مشروع: ذراع روبوتية</div>
+          <div class="topic-en">Robotic Arm Project</div>
+          <div class="topic-desc">STM32 + Servo Motors + PID + Inverse Kinematics — مشروع تكاملي</div>
+        </div>
+      </div>
+      <div class="resources-title">// المصادر</div>
+      <div class="resources-grid">
+        <a href="https://www.youtube.com/watch?v=wkfEZmsQqiA" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>PID Controller Explained — Brian Douglas</a>
+        <a href="https://www.youtube.com/@BrianBDouglas" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>Brian Douglas — Control Systems Full</a>
+        <a href="https://www.youtube.com/watch?v=sDd4I6oEXsk" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>MATLAB/Simulink Control Tutorial</a>
+        <a href="https://www.autodesk.com/products/fusion-360/free-trial" target="_blank" class="resource-link"><span class="resource-type rt-tool">TOOL</span>Fusion 360 — مجاني للطلاب</a>
+        <a href="https://www.amazon.com/Modern-Control-Engineering-Katsuhiko-Ogata/dp/0136156738" target="_blank" class="resource-link"><span class="resource-type rt-book">BOOK</span>Modern Control Engineering — Ogata</a>
+        <a href="https://www.youtube.com/@TechWithTim" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>MATLAB Mechatronics Tutorials</a>
+      </div>
+      <div class="search-terms">
+        <div class="search-terms-title">// ابحث بهذه المصطلحات</div>
+        <div class="terms-wrap">
+          <span class="term">PID controller tutorial</span>
+          <span class="term">control systems Bode plot</span>
+          <span class="term">BLDC motor ESC control</span>
+          <span class="term">Fusion 360 tutorial beginners</span>
+          <span class="term">Simulink PID simulation</span>
+          <span class="term">robotic arm inverse kinematics</span>
+          <span class="term">transfer function Laplace</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 5 -->
+  <div class="phase" id="phase5">
+    <div class="phase-header" onclick="togglePhase('phase5')">
+      <span class="phase-num">PHASE 05</span>
+      <span class="phase-title">Drones & UAV — بناء طائرة حقيقية</span>
+      <div class="phase-meta">
+        <span class="phase-duration">⏱ 4 أشهر</span>
+        <span class="phase-toggle">▼</span>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="topics-grid">
+        <div class="topic-card">
+          <div class="topic-icon">✈️</div>
+          <div class="topic-name">نظرية الطيران</div>
+          <div class="topic-en">Flight Theory</div>
+          <div class="topic-desc">Lift، Thrust، Drag، Torque، Bernoulli، ديناميكيات Quadcopter</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">🎮</div>
+          <div class="topic-name">Flight Controller</div>
+          <div class="topic-en">PX4 & ArduPilot</div>
+          <div class="topic-desc">المعيار الصناعي — يُستخدم في الجيش والشركات التجارية</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">📡</div>
+          <div class="topic-name">MAVLink Protocol</div>
+          <div class="topic-en">MAVLink & Mission Planner</div>
+          <div class="topic-desc">بروتوكول التواصل بين الطائرة والمحطة الأرضية</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">🗺️</div>
+          <div class="topic-name">التحليق الذاتي</div>
+          <div class="topic-en">Autonomous Navigation</div>
+          <div class="topic-desc">GPS Waypoints، Geofencing، Object Avoidance، DroneKit Python</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">📷</div>
+          <div class="topic-name">Computer Vision للدرون</div>
+          <div class="topic-en">Vision-Based Navigation</div>
+          <div class="topic-desc">OpenCV، YOLO object detection، Optical Flow للملاحة الداخلية</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">🔧</div>
+          <div class="topic-name">بناء درون حقيقي</div>
+          <div class="topic-en">Build Your Own Drone</div>
+          <div class="topic-desc">F450 Frame + Pixhawk + BLDC + LiPo — من الصفر للطيران</div>
+        </div>
+      </div>
+
+      <div style="background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.2);border-radius:10px;padding:16px;margin:16px 0">
+        <div style="font-size:0.85rem;font-weight:700;margin-bottom:12px;color:var(--accent)">🛒 قطع بناء الدرون (تقريباً 250$)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.82rem">
+          <div><span style="color:var(--gold)">الهيكل:</span> F450 Quadcopter Frame</div>
+          <div><span style="color:var(--gold)">المحركات:</span> 2212 935KV BLDC × 4</div>
+          <div><span style="color:var(--gold)">ESC:</span> 30A Electronic Speed Controller × 4</div>
+          <div><span style="color:var(--gold)">الدماغ:</span> Pixhawk 4 أو Cube Orange</div>
+          <div><span style="color:var(--gold)">GPS:</span> M8N GPS Module</div>
+          <div><span style="color:var(--gold)">الريموت:</span> FlySky FS-i6 (6 channels)</div>
+          <div><span style="color:var(--gold)">البطارية:</span> LiPo 4S 5000mAh</div>
+          <div><span style="color:var(--gold)">الشاحن:</span> Balance Charger B6</div>
+        </div>
+      </div>
+
+      <div class="resources-title">// المصادر</div>
+      <div class="resources-grid">
+        <a href="https://ardupilot.org/copter/" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>ArduPilot Official Documentation</a>
+        <a href="https://docs.px4.io/main/en/" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>PX4 Developer Documentation</a>
+        <a href="https://www.youtube.com/@Painless360" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>Painless360 — Drone Build Tutorials</a>
+        <a href="https://dronekit-python.readthedocs.io/" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>DroneKit Python SDK</a>
+        <a href="https://www.youtube.com/@BPS.Space" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>BPS.space — Aerospace Hardware</a>
+        <a href="https://www.youtube.com/@jjrobots" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>JJRobots — DIY Drones</a>
+      </div>
+      <div class="search-terms">
+        <div class="search-terms-title">// ابحث بهذه المصطلحات</div>
+        <div class="terms-wrap">
+          <span class="term">build quadcopter from scratch</span>
+          <span class="term">ArduPilot setup tutorial</span>
+          <span class="term">PX4 flight controller tutorial</span>
+          <span class="term">MAVLink protocol explained</span>
+          <span class="term">DroneKit Python autonomous</span>
+          <span class="term">Pixhawk 4 setup guide</span>
+          <span class="term">drone PID tuning tutorial</span>
+          <span class="term">optical flow drone indoor</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 6 -->
+  <div class="phase" id="phase6">
+    <div class="phase-header" onclick="togglePhase('phase6')">
+      <span class="phase-num">PHASE 06</span>
+      <span class="phase-title">هندسة الصواريخ والدفع الفضائي</span>
+      <div class="phase-meta">
+        <span class="phase-duration">⏱ 5 أشهر</span>
+        <span class="phase-toggle">▼</span>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="topics-grid">
+        <div class="topic-card">
+          <div class="topic-icon">🚀</div>
+          <div class="topic-name">ديناميكيات الصواريخ</div>
+          <div class="topic-en">Rocket Dynamics</div>
+          <div class="topic-desc">Tsiolkovsky Equation، Specific Impulse، Thrust-to-Weight Ratio</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">🔥</div>
+          <div class="topic-name">أنظمة الدفع</div>
+          <div class="topic-en">Propulsion Systems</div>
+          <div class="topic-desc">Solid، Liquid، Hybrid، Ion — كل أنواع محركات الصواريخ</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">🎯</div>
+          <div class="topic-name">التوجيه والملاحة</div>
+          <div class="topic-en">GNC — Guidance Navigation Control</div>
+          <div class="topic-desc">IMU، Kalman Filter، Attitude control، TVC — نظام توجيه الصاروخ</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">🌊</div>
+          <div class="topic-name">ديناميكيات الغازات</div>
+          <div class="topic-en">Aerodynamics & CFD</div>
+          <div class="topic-desc">Drag، Mach number، Nozzle design، Shock waves</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">🏗️</div>
+          <div class="topic-name">الهياكل الفضائية</div>
+          <div class="topic-en">Structural Analysis</div>
+          <div class="topic-desc">FEA، تحليل الإجهاد، اختيار المواد (Carbon Fiber، Aluminum)</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">📻</div>
+          <div class="topic-name">Telemetry & Avionics</div>
+          <div class="topic-en">Rocket Electronics</div>
+          <div class="topic-desc">LoRa Radio، GPS tracking، Data logging، Recovery systems</div>
+        </div>
+      </div>
+      <div class="resources-title">// المصادر</div>
+      <div class="resources-grid">
+        <a href="https://www.amazon.com/Rocket-Propulsion-Elements-George-Sutton/dp/0470080248" target="_blank" class="resource-link"><span class="resource-type rt-book">BOOK</span>Rocket Propulsion Elements — Sutton (الإنجيل)</a>
+        <a href="https://openrocket.info/" target="_blank" class="resource-link"><span class="resource-type rt-tool">TOOL</span>OpenRocket — محاكاة مجانية</a>
+        <a href="https://www.youtube.com/@BPS.Space" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>BPS.space — بناء صواريخ حقيقية</a>
+        <a href="https://www.youtube.com/@JoeFliesRockets" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>Joe Flies Rockets — High Power Rocketry</a>
+        <a href="https://www.nar.org" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>NAR — National Association of Rocketry</a>
+        <a href="https://www.youtube.com/@scottmanley" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>Scott Manley — Aerospace Science</a>
+        <a href="https://store.steampowered.com/app/220200/Kerbal_Space_Program/" target="_blank" class="resource-link"><span class="resource-type rt-tool">TOOL</span>Kerbal Space Program — تعلم عبر اللعب</a>
+      </div>
+      <div class="search-terms">
+        <div class="search-terms-title">// ابحث بهذه المصطلحات</div>
+        <div class="terms-wrap">
+          <span class="term">Tsiolkovsky rocket equation explained</span>
+          <span class="term">rocket propulsion elements Sutton</span>
+          <span class="term">solid rocket motor design</span>
+          <span class="term">OpenRocket simulation tutorial</span>
+          <span class="term">GNC guidance navigation control</span>
+          <span class="term">Kalman filter IMU fusion</span>
+          <span class="term">high power rocketry electronics</span>
+          <span class="term">TVC thrust vector control</span>
+          <span class="term">rocket aerodynamics CFD</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 7 -->
+  <div class="phase" id="phase7">
+    <div class="phase-header" onclick="togglePhase('phase7')">
+      <span class="phase-num">PHASE 07</span>
+      <span class="phase-title">هندسة الفضاء المتقدمة — CubeSat والمدارات</span>
+      <div class="phase-meta">
+        <span class="phase-duration">⏱ 6 أشهر+</span>
+        <span class="phase-toggle">▼</span>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="topics-grid">
+        <div class="topic-card">
+          <div class="topic-icon">🌍</div>
+          <div class="topic-name">ميكانيكا المدارات</div>
+          <div class="topic-en">Orbital Mechanics</div>
+          <div class="topic-desc">Kepler، Hohmann Transfer، Delta-V، LEO/GEO/MEO، Rendezvous</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">🛰️</div>
+          <div class="topic-name">تصميم CubeSat</div>
+          <div class="topic-en">Small Satellite Design</div>
+          <div class="topic-desc">معيار 1U/3U/6U، ADCS، EPS، Comms، C&DH — كل أنظمة القمر الصناعي</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">📡</div>
+          <div class="topic-name">اتصالات الفضاء</div>
+          <div class="topic-en">Space Communications</div>
+          <div class="topic-desc">UHF/VHF/S-Band، link budget، antenna design، ground station</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-icon">⚡</div>
+          <div class="topic-name">نظام الطاقة الفضائي</div>
+          <div class="topic-en">Electrical Power System</div>
+          <div class="topic-desc">Solar panels، MPPT، battery management في الفضاء</div>
+        </div>
+      </div>
+      <div class="resources-title">// المصادر</div>
+      <div class="resources-grid">
+        <a href="https://www.amazon.com/Fundamentals-Astrodynamics-Roger-Bate/dp/0486600610" target="_blank" class="resource-link"><span class="resource-type rt-book">BOOK</span>Fundamentals of Astrodynamics — Bate & Mueller</a>
+        <a href="https://gmat.gsfc.nasa.gov/" target="_blank" class="resource-link"><span class="resource-type rt-tool">TOOL</span>GMAT — NASA Orbital Tool (مجاني)</a>
+        <a href="https://www.agi.com/products/stk" target="_blank" class="resource-link"><span class="resource-type rt-tool">TOOL</span>Systems Tool Kit (STK) — محاكاة فضائية</a>
+        <a href="https://ocw.mit.edu/courses/16-851-satellite-engineering-fall-2003/" target="_blank" class="resource-link"><span class="resource-type rt-course">COURSE</span>MIT OCW 16.851 — Satellite Engineering</a>
+        <a href="https://www.youtube.com/@AerospaceEngineeringHQ" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>Aerospace Engineering HQ</a>
+        <a href="https://www.smallsat.org" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>AIAA SmallSat — مؤتمر سنوي</a>
+      </div>
+      <div class="search-terms">
+        <div class="search-terms-title">// ابحث بهذه المصطلحات</div>
+        <div class="terms-wrap">
+          <span class="term">orbital mechanics tutorial</span>
+          <span class="term">CubeSat design guide</span>
+          <span class="term">Hohmann transfer orbit</span>
+          <span class="term">GMAT orbital simulation tutorial</span>
+          <span class="term">small satellite power system</span>
+          <span class="term">space link budget calculation</span>
+          <span class="term">ADCS attitude control satellite</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end roadmap -->
+
+<!-- =================== RESOURCES =================== -->
+<div id="sec-resources" class="section">
+  <div class="sec-header">
+    <h2>📚 المصادر الكاملة</h2>
+    <p>كل مصدر موثوق منظم حسب النوع والمرحلة</p>
+  </div>
+
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" class="search-input" id="resourceSearch" placeholder="ابحث في المصادر..." oninput="filterResources()">
+  </div>
+
+  <div id="resourcesList">
+
+  <div style="margin-bottom:32px">
+    <div class="resources-title" style="font-size:1rem;color:var(--text);margin-bottom:16px">🎥 قنوات يوتيوب أساسية</div>
+    <div class="resources-grid">
+      <a href="https://www.youtube.com/c/3blue1brown" target="_blank" class="resource-link res-item" data-name="3blue1brown calculus linear algebra">
+        <span class="resource-type rt-video">VIDEO</span>3Blue1Brown — رياضيات بصرية مذهلة
+      </a>
+      <a href="https://www.youtube.com/user/professorleonard" target="_blank" class="resource-link res-item" data-name="professor leonard calculus">
+        <span class="resource-type rt-video">VIDEO</span>Professor Leonard — Calculus كامل
+      </a>
+      <a href="https://www.youtube.com/user/michelvanbiezen" target="_blank" class="resource-link res-item" data-name="michel van biezen physics">
+        <span class="resource-type rt-video">VIDEO</span>Michel van Biezen — فيزياء وهندسة
+      </a>
+      <a href="https://www.youtube.com/@FastbitEmbeddedBrainAcademy" target="_blank" class="resource-link res-item" data-name="fastbit embedded STM32">
+        <span class="resource-type rt-video">VIDEO</span>Fastbit Embedded Brain Academy
+      </a>
+      <a href="https://www.youtube.com/@PhilsLab" target="_blank" class="resource-link res-item" data-name="phils lab STM32 PCB">
+        <span class="resource-type rt-video">VIDEO</span>Phil's Lab — STM32 وPCB احترافي
+      </a>
+      <a href="https://www.youtube.com/@BrianBDouglas" target="_blank" class="resource-link res-item" data-name="brian douglas control systems PID">
+        <span class="resource-type rt-video">VIDEO</span>Brian Douglas — Control Systems
+      </a>
+      <a href="https://www.youtube.com/@DroneBotWorkshop" target="_blank" class="resource-link res-item" data-name="dronebot workshop arduino electronics">
+        <span class="resource-type rt-video">VIDEO</span>DroneBot Workshop
+      </a>
+      <a href="https://www.youtube.com/@BPS.Space" target="_blank" class="resource-link res-item" data-name="BPS space rockets hardware">
+        <span class="resource-type rt-video">VIDEO</span>BPS.space — صواريخ حقيقية
+      </a>
+      <a href="https://www.youtube.com/@Painless360" target="_blank" class="resource-link res-item" data-name="painless360 drone FPV">
+        <span class="resource-type rt-video">VIDEO</span>Painless360 — Drone & FPV
+      </a>
+      <a href="https://www.youtube.com/@scottmanley" target="_blank" class="resource-link res-item" data-name="scott manley aerospace space">
+        <span class="resource-type rt-video">VIDEO</span>Scott Manley — علم الفضاء
+      </a>
+      <a href="https://www.youtube.com/@ElectroBOOM" target="_blank" class="resource-link res-item" data-name="electroboom electronics">
+        <span class="resource-type rt-video">VIDEO</span>ElectroBOOM — إلكترونيات ممتعة
+      </a>
+      <a href="https://www.youtube.com/@EEVblog" target="_blank" class="resource-link res-item" data-name="EEVblog electronics hardware">
+        <span class="resource-type rt-video">VIDEO</span>EEVblog — هاردوير احترافي
+      </a>
+    </div>
+  </div>
+
+  <div style="margin-bottom:32px">
+    <div class="resources-title" style="font-size:1rem;color:var(--text);margin-bottom:16px">📖 الكتب المرجعية</div>
+    <div class="resources-grid">
+      <a href="https://www.amazon.com/C-Programming-Language-2nd/dp/0131103628" target="_blank" class="resource-link res-item" data-name="C programming kernighan ritchie book">
+        <span class="resource-type rt-book">BOOK</span>The C Programming Language — K&R
+      </a>
+      <a href="https://www.amazon.com/Making-Embedded-Systems-Elecia-White/dp/1098134079" target="_blank" class="resource-link res-item" data-name="embedded systems elecia white book">
+        <span class="resource-type rt-book">BOOK</span>Making Embedded Systems — Elecia White
+      </a>
+      <a href="https://www.amazon.com/Modern-Control-Engineering-Katsuhiko-Ogata/dp/0136156738" target="_blank" class="resource-link res-item" data-name="control engineering ogata book">
+        <span class="resource-type rt-book">BOOK</span>Modern Control Engineering — Ogata
+      </a>
+      <a href="https://www.amazon.com/Rocket-Propulsion-Elements-George-Sutton/dp/0470080248" target="_blank" class="resource-link res-item" data-name="rocket propulsion sutton book">
+        <span class="resource-type rt-book">BOOK</span>Rocket Propulsion Elements — Sutton
+      </a>
+      <a href="https://www.amazon.com/Fundamentals-Astrodynamics-Roger-Bate/dp/0486600610" target="_blank" class="resource-link res-item" data-name="astrodynamics bate mueller book orbital">
+        <span class="resource-type rt-book">BOOK</span>Fundamentals of Astrodynamics — Bate
+      </a>
+      <a href="https://www.amazon.com/Art-Electronics-Paul-Horowitz/dp/0521809266" target="_blank" class="resource-link res-item" data-name="art of electronics book hardware">
+        <span class="resource-type rt-book">BOOK</span>The Art of Electronics — Horowitz
+      </a>
+    </div>
+  </div>
+
+  <div style="margin-bottom:32px">
+    <div class="resources-title" style="font-size:1rem;color:var(--text);margin-bottom:16px">🎓 الكورسات المجانية</div>
+    <div class="resources-grid">
+      <a href="https://cs50.harvard.edu/python/" target="_blank" class="resource-link res-item" data-name="CS50P Harvard Python course">
+        <span class="resource-type rt-course">COURSE</span>CS50P — Harvard Python (مجاني 100%)
+      </a>
+      <a href="https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/" target="_blank" class="resource-link res-item" data-name="MIT OCW calculus course">
+        <span class="resource-type rt-course">COURSE</span>MIT OCW — Calculus 18.01
+      </a>
+      <a href="https://ocw.mit.edu/courses/16-851-satellite-engineering-fall-2003/" target="_blank" class="resource-link res-item" data-name="MIT satellite engineering course">
+        <span class="resource-type rt-course">COURSE</span>MIT OCW — Satellite Engineering
+      </a>
+      <a href="https://www.coursera.org/specializations/robotics" target="_blank" class="resource-link res-item" data-name="robotics coursera UPenn">
+        <span class="resource-type rt-course">COURSE</span>Robotics Specialization — UPenn (Coursera)
+      </a>
+      <a href="https://www.edx.org/course/embedded-systems-shape-the-world-microcontroller-i" target="_blank" class="resource-link res-item" data-name="embedded systems edX UTAustin">
+        <span class="resource-type rt-course">COURSE</span>Embedded Systems — UT Austin (edX)
+      </a>
+    </div>
+  </div>
+
+  </div>
+</div>
+
+<!-- =================== TOOLS =================== -->
+<div id="sec-tools" class="section">
+  <div class="sec-header">
+    <h2>🛠️ الأدوات المهنية</h2>
+    <p>كل برنامج وأداة ستحتاجها في رحلتك</p>
+  </div>
+  <div style="margin-bottom:28px">
+    <div class="resources-title">// أدوات البرمجة والتطوير</div>
+    <div class="tools-grid">
+      <div class="tool-card"><div class="tool-name">STM32CubeIDE</div><div class="tool-use">تطوير STM32 microcontrollers</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">VS Code</div><div class="tool-use">محرر كود عالمي</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">Arduino IDE</div><div class="tool-use">برمجة Arduino</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">PlatformIO</div><div class="tool-use">Embedded بديل احترافي</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">MATLAB</div><div class="tool-use">محاكاة ونظرية التحكم</div><div style="font-size:9px;color:var(--muted);margin-top:4px">مدفوع / مجاني للطلاب</div></div>
+      <div class="tool-card"><div class="tool-name">GNU Octave</div><div class="tool-use">بديل مجاني لـ MATLAB</div><span class="tool-free">مجاني</span></div>
+    </div>
+  </div>
+  <div style="margin-bottom:28px">
+    <div class="resources-title">// أدوات الإلكترونيات والـ PCB</div>
+    <div class="tools-grid">
+      <div class="tool-card"><div class="tool-name">KiCad</div><div class="tool-use">تصميم PCB احترافي</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">Tinkercad</div><div class="tool-use">محاكاة دوائر Arduino</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">Falstad Circuit</div><div class="tool-use">محاكاة دوائر تفاعلية</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">LTSpice</div><div class="tool-use">محاكاة دوائر تناظرية</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">EasyEDA</div><div class="tool-use">PCB مبسط ومتصل JLCPCB</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">Altium Designer</div><div class="tool-use">PCB احترافي صناعي</div><div style="font-size:9px;color:var(--muted);margin-top:4px">مدفوع</div></div>
+    </div>
+  </div>
+  <div style="margin-bottom:28px">
+    <div class="resources-title">// أدوات الصواريخ والفضاء</div>
+    <div class="tools-grid">
+      <div class="tool-card"><div class="tool-name">OpenRocket</div><div class="tool-use">محاكاة الصواريخ الهوائية</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">GMAT</div><div class="tool-use">محاكاة مدارات — NASA</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">STK / AGI</div><div class="tool-use">تحليل الأنظمة الفضائية</div><span class="tool-free">مجاني للطلاب</span></div>
+      <div class="tool-card"><div class="tool-name">Kerbal Space Program</div><div class="tool-use">تعلم ميكانيكا الفضاء لعباً</div><div style="font-size:9px;color:var(--muted);margin-top:4px">لعبة تعليمية</div></div>
+      <div class="tool-card"><div class="tool-name">RASAero II</div><div class="tool-use">aerodynamics للصواريخ</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">OpenFOAM</div><div class="tool-use">محاكاة CFD ديناميكا الغازات</div><span class="tool-free">مجاني</span></div>
+    </div>
+  </div>
+  <div style="margin-bottom:28px">
+    <div class="resources-title">// أدوات الدرون والـ UAV</div>
+    <div class="tools-grid">
+      <div class="tool-card"><div class="tool-name">Mission Planner</div><div class="tool-use">واجهة ArduPilot الأرضية</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">QGroundControl</div><div class="tool-use">واجهة PX4 الأرضية</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">Betaflight</div><div class="tool-use">FPV racing drones</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">SITL Simulator</div><div class="tool-use">محاكاة طيران بدون درون</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">Gazebo</div><div class="tool-use">Robot/UAV simulation</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">DroneKit Python</div><div class="tool-use">برمجة الدرون بـ Python</div><span class="tool-free">مجاني</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="resources-title">// التصميم ثلاثي الأبعاد</div>
+    <div class="tools-grid">
+      <div class="tool-card"><div class="tool-name">Fusion 360</div><div class="tool-use">تصميم 3D + CAM + FEA</div><span class="tool-free">مجاني للطلاب</span></div>
+      <div class="tool-card"><div class="tool-name">SolidWorks</div><div class="tool-use">هندسة ميكانيكية صناعية</div><span class="tool-free">مجاني للطلاب</span></div>
+      <div class="tool-card"><div class="tool-name">FreeCAD</div><div class="tool-use">تصميم 3D مفتوح المصدر</div><span class="tool-free">مجاني</span></div>
+      <div class="tool-card"><div class="tool-name">Blender</div><div class="tool-use">تصور ثلاثي للمشاريع</div><span class="tool-free">مجاني</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== SEARCH TERMS =================== -->
+<div id="sec-terms" class="section">
+  <div class="sec-header">
+    <h2>🔍 مصطلحات البحث</h2>
+    <p>اضغط على أي مصطلح لنسخه — ابحث به مباشرة على Google أو YouTube</p>
+  </div>
+
+  <div style="display:grid;gap:24px;">
+    <div>
+      <div class="resources-title">// رياضيات وفيزياء</div>
+      <div class="terms-wrap">
+        <span class="term" onclick="copyTerm(this)">Calculus 1 full course YouTube</span>
+        <span class="term" onclick="copyTerm(this)">Linear Algebra MIT Gilbert Strang</span>
+        <span class="term" onclick="copyTerm(this)">Differential equations engineering</span>
+        <span class="term" onclick="copyTerm(this)">Laplace Transform explained simply</span>
+        <span class="term" onclick="copyTerm(this)">Halliday Resnick physics solutions</span>
+        <span class="term" onclick="copyTerm(this)">Engineering mathematics full course</span>
+        <span class="term" onclick="copyTerm(this)">Fourier series explained</span>
+        <span class="term" onclick="copyTerm(this)">Complex numbers engineering</span>
+      </div>
+    </div>
+    <div>
+      <div class="resources-title">// برمجة</div>
+      <div class="terms-wrap">
+        <span class="term" onclick="copyTerm(this)">C programming beginners tutorial</span>
+        <span class="term" onclick="copyTerm(this)">C pointers explained clearly</span>
+        <span class="term" onclick="copyTerm(this)">C++ for embedded systems</span>
+        <span class="term" onclick="copyTerm(this)">CS50P Python Harvard free</span>
+        <span class="term" onclick="copyTerm(this)">Linux terminal tutorial beginners</span>
+        <span class="term" onclick="copyTerm(this)">Python NumPy for engineering</span>
+        <span class="term" onclick="copyTerm(this)">Makefile tutorial C project</span>
+        <span class="term" onclick="copyTerm(this)">Git version control basics</span>
+      </div>
+    </div>
+    <div>
+      <div class="resources-title">// إلكترونيات وأردوينو</div>
+      <div class="terms-wrap">
+        <span class="term" onclick="copyTerm(this)">KVL KCL circuit analysis tutorial</span>
+        <span class="term" onclick="copyTerm(this)">Arduino tutorial complete beginners</span>
+        <span class="term" onclick="copyTerm(this)">PWM motor control Arduino</span>
+        <span class="term" onclick="copyTerm(this)">I2C SPI UART explained</span>
+        <span class="term" onclick="copyTerm(this)">PCB design KiCad tutorial</span>
+        <span class="term" onclick="copyTerm(this)">Oscilloscope tutorial beginners</span>
+        <span class="term" onclick="copyTerm(this)">H-bridge motor driver circuit</span>
+        <span class="term" onclick="copyTerm(this)">LiPo battery charging safety</span>
+      </div>
+    </div>
+    <div>
+      <div class="resources-title">// Embedded Systems</div>
+      <div class="terms-wrap">
+        <span class="term" onclick="copyTerm(this)">STM32 tutorial beginners HAL library</span>
+        <span class="term" onclick="copyTerm(this)">FreeRTOS STM32 complete tutorial</span>
+        <span class="term" onclick="copyTerm(this)">ARM Cortex-M programming guide</span>
+        <span class="term" onclick="copyTerm(this)">STM32CubeIDE getting started</span>
+        <span class="term" onclick="copyTerm(this)">CAN bus protocol embedded</span>
+        <span class="term" onclick="copyTerm(this)">DMA STM32 tutorial</span>
+        <span class="term" onclick="copyTerm(this)">Embedded C volatile register</span>
+        <span class="term" onclick="copyTerm(this)">RTOS semaphore mutex explained</span>
+      </div>
+    </div>
+    <div>
+      <div class="resources-title">// Mechatronics والتحكم</div>
+      <div class="terms-wrap">
+        <span class="term" onclick="copyTerm(this)">PID controller explained intuitively</span>
+        <span class="term" onclick="copyTerm(this)">PID tuning Ziegler Nichols</span>
+        <span class="term" onclick="copyTerm(this)">Bode plot control systems</span>
+        <span class="term" onclick="copyTerm(this)">Transfer function Laplace domain</span>
+        <span class="term" onclick="copyTerm(this)">BLDC motor control FOC</span>
+        <span class="term" onclick="copyTerm(this)">Inverse kinematics robotic arm</span>
+        <span class="term" onclick="copyTerm(this)">Simulink control system design</span>
+        <span class="term" onclick="copyTerm(this)">Fusion 360 tutorial mechanical</span>
+      </div>
+    </div>
+    <div>
+      <div class="resources-title">// Drones & UAV</div>
+      <div class="terms-wrap">
+        <span class="term" onclick="copyTerm(this)">build quadcopter from scratch 2024</span>
+        <span class="term" onclick="copyTerm(this)">ArduPilot setup Pixhawk tutorial</span>
+        <span class="term" onclick="copyTerm(this)">PX4 flight controller setup</span>
+        <span class="term" onclick="copyTerm(this)">MAVLink protocol explained</span>
+        <span class="term" onclick="copyTerm(this)">DroneKit Python autonomous flight</span>
+        <span class="term" onclick="copyTerm(this)">drone PID tuning guide</span>
+        <span class="term" onclick="copyTerm(this)">FPV drone build guide</span>
+        <span class="term" onclick="copyTerm(this)">computer vision drone OpenCV</span>
+        <span class="term" onclick="copyTerm(this)">Betaflight configuration tutorial</span>
+      </div>
+    </div>
+    <div>
+      <div class="resources-title">// صواريخ وفضاء</div>
+      <div class="terms-wrap">
+        <span class="term" onclick="copyTerm(this)">Tsiolkovsky rocket equation derivation</span>
+        <span class="term" onclick="copyTerm(this)">solid rocket motor design amateur</span>
+        <span class="term" onclick="copyTerm(this)">OpenRocket simulation tutorial</span>
+        <span class="term" onclick="copyTerm(this)">Kalman filter IMU sensor fusion</span>
+        <span class="term" onclick="copyTerm(this)">thrust vector control TVC gimbal</span>
+        <span class="term" onclick="copyTerm(this)">high power rocketry electronics</span>
+        <span class="term" onclick="copyTerm(this)">orbital mechanics Hohmann transfer</span>
+        <span class="term" onclick="copyTerm(this)">CubeSat design tutorial</span>
+        <span class="term" onclick="copyTerm(this)">GMAT orbital simulation NASA</span>
+        <span class="term" onclick="copyTerm(this)">rocket nozzle design de Laval</span>
+      </div>
+    </div>
+  </div>
+  <div id="copyNotif" style="display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--green);color:white;padding:10px 20px;border-radius:8px;font-size:0.85rem;z-index:999">
+    ✅ تم النسخ!
+  </div>
+</div>
+
+<!-- =================== CHECKLIST =================== -->
+<div id="sec-checklist" class="section">
+  <div class="sec-header">
+    <h2>✅ قائمة التتبع</h2>
+    <p>تابع تقدمك — تحفظ تلقائياً في المتصفح</p>
+  </div>
+  <div style="max-width:700px;margin:0 auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <span style="font-size:0.85rem;color:var(--muted)">إجمالي التقدم</span>
+      <span id="checkProgress" style="font-family:'Space Mono',monospace;font-size:0.85rem;color:var(--accent)">0 / 40</span>
+    </div>
+    <div class="progress-bar" style="margin-bottom:28px">
+      <div class="progress-fill" id="checkProgressBar"></div>
+    </div>
+    <ul class="checklist" id="checklistEl"></ul>
+  </div>
+</div>
+
+<!-- =================== TIMELINE =================== -->
+<div id="sec-timeline" class="section">
+  <div class="sec-header">
+    <h2>📅 الجدول الزمني</h2>
+    <p>29 شهراً من الصفر إلى هندسة الفضاء</p>
+  </div>
+  <div style="max-width:700px;margin:0 auto">
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-period">الشهر 1-2</div>
+        <div class="tl-title">المرحلة 0 — الأساس الرياضي</div>
+        <div class="tl-desc">Calculus 1&2، جبر خطي، معادلات تفاضلية، فيزياء ميكانيكية وكهربائية. ساعتان رياضيات + ساعتان فيزياء يومياً.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-period">الشهر 2-4</div>
+        <div class="tl-title">المرحلة 1 — Python + C + C++</div>
+        <div class="tl-desc">أسبوعان Python، ثم شهر ونصف C مكثف مع التركيز على Pointers والـ Memory. تبدأ مع الشهر الثاني من الرياضيات.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-period">الشهر 4-7</div>
+        <div class="tl-title">المرحلة 2 — إلكترونيات وأردوينو</div>
+        <div class="tl-desc">شهر نظرية إلكترونيات + شهرين مشاريع Arduino متصاعدة. شراء الكيت (50-80$) ضرورة.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-period">الشهر 7-11</div>
+        <div class="tl-title">المرحلة 3 — Embedded Systems حقيقي</div>
+        <div class="tl-desc">STM32 + HAL، بروتوكولات الاتصال الأربعة، FreeRTOS. مشروع: نظام STM32 كامل مع sensors متعددة.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-period">الشهر 11-14</div>
+        <div class="tl-title">المرحلة 4 — Mechatronics والتحكم</div>
+        <div class="tl-desc">PID، نظرية التحكم، MATLAB/Simulink، تصميم 3D. مشروع: ذراع روبوتية بـ PID control.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-period">الشهر 14-18</div>
+        <div class="tl-title">المرحلة 5 — Drones & UAV</div>
+        <div class="tl-desc">نظرية الطيران، ArduPilot/PX4، بناء Quadcopter حقيقي (200-300$)، التحليق الذاتي بـ Python.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-period">الشهر 18-23</div>
+        <div class="tl-title">المرحلة 6 — هندسة الصواريخ</div>
+        <div class="tl-desc">Rocket Propulsion، ميكانيكا المدارات، نظام GNC، Avionics. مشروع: صاروخ هوائي مع telemetry حي.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-period">الشهر 23-29+</div>
+        <div class="tl-title">المرحلة 7 — هندسة الفضاء المتقدمة</div>
+        <div class="tl-desc">ميكانيكا المدارات، تصميم CubeSat، اتصالات الفضاء، نظام الطاقة. مشروع تخرج: تصميم CubeSat كامل.</div>
+      </div>
+    </div>
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;margin-top:32px">
+      <div style="font-size:0.85rem;font-weight:700;margin-bottom:16px;color:var(--accent)">⏰ الجدول اليومي المثالي (4 ساعات)</div>
+      <div style="display:grid;gap:8px;font-size:0.85rem">
+        <div style="display:flex;gap:12px"><span style="font-family:'Space Mono',monospace;color:var(--gold);font-size:11px;white-space:nowrap">ساعة 1</span><span>نظرية — كتاب أو كورس مع تدوين ملاحظات</span></div>
+        <div style="display:flex;gap:12px"><span style="font-family:'Space Mono',monospace;color:var(--gold);font-size:11px;white-space:nowrap">ساعة 2</span><span>تطبيق — كود أو دائرة أو محاكاة</span></div>
+        <div style="display:flex;gap:12px"><span style="font-family:'Space Mono',monospace;color:var(--gold);font-size:11px;white-space:nowrap">ساعة 3</span><span>مشروع جارٍ — بناء شيء حقيقي</span></div>
+        <div style="display:flex;gap:12px"><span style="font-family:'Space Mono',monospace;color:var(--gold);font-size:11px;white-space:nowrap">ساعة 4+</span><span>مراجعة + مجتمعات (Reddit, GitHub, Discord)</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== LAPTOP =================== -->
+<div id="sec-laptop" class="section">
+  <div class="sec-header">
+    <h2>💻 بناء حاسوب محمول</h2>
+    <p>بعد إنهاء الخطة — نسبة النجاح وكيف تفعلها</p>
+  </div>
+
+  <!-- READINESS METER -->
+  <div style="max-width:780px;margin:0 auto 48px;">
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:32px;text-align:center;position:relative;overflow:hidden;">
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(0,212,255,0.07) 0%,transparent 70%);pointer-events:none;"></div>
+      <div style="font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:16px;">READINESS SCORE</div>
+      <div style="font-size:5rem;font-weight:900;line-height:1;background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;" id="laptopScore">0%</div>
+      <div style="font-size:1rem;color:var(--muted);margin-bottom:28px;">قادر على بناء حاسوب محمول وظيفي كامل بعد إنهاء الخطة</div>
+
+      <!-- radial chart -->
+      <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-top:8px;">
+        <div class="laptop-skill-bar" data-label="PCB Design" data-val="90" data-color="#00d4ff"></div>
+        <div class="laptop-skill-bar" data-label="Embedded SW" data-val="92" data-color="#7c3aed"></div>
+        <div class="laptop-skill-bar" data-label="Power System" data-val="80" data-color="#f59e0b"></div>
+        <div class="laptop-skill-bar" data-label="Linux / Drivers" data-val="75" data-color="#10b981"></div>
+        <div class="laptop-skill-bar" data-label="Mechanical" data-val="70" data-color="#ff6b2b"></div>
+        <div class="laptop-skill-bar" data-label="RF / Wireless" data-val="65" data-color="#f472b6"></div>
+      </div>
+
+      <div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--border);display:flex;gap:24px;justify-content:center;flex-wrap:wrap;">
+        <div><div style="font-family:'Space Mono',monospace;font-size:1.4rem;color:var(--green)">85%</div><div style="font-size:11px;color:var(--muted)">ما ستملكه</div></div>
+        <div><div style="font-family:'Space Mono',monospace;font-size:1.4rem;color:var(--accent2)">15%</div><div style="font-size:11px;color:var(--muted)">خبرة تراكمية بالتجربة</div></div>
+        <div><div style="font-family:'Space Mono',monospace;font-size:1.4rem;color:var(--gold)">6-12</div><div style="font-size:11px;color:var(--muted)">شهر للبناء الأول</div></div>
+        <div><div style="font-family:'Space Mono',monospace;font-size:1.4rem;color:var(--accent)">~500$</div><div style="font-size:11px;color:var(--muted)">تكلفة المواد تقريباً</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPROACH SELECTOR -->
+  <div style="max-width:780px;margin:0 auto 40px;">
+    <div style="font-size:0.85rem;color:var(--muted);margin-bottom:14px;font-family:'Space Mono',monospace;letter-spacing:1px;">// اختر المسار المناسب</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;">
+      <div class="laptop-path active-path" onclick="selectPath(this,'som')" id="path-som">
+        <div style="font-size:1.4rem;margin-bottom:8px;">🧩</div>
+        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px;">SOM + Carrier Board</div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;">الأسهل والأسرع — تشتري Module جاهز وتصمم اللوحة حوله</div>
+        <div style="margin-top:10px;font-size:10px;font-family:'Space Mono',monospace;color:var(--green);">✓ موصى به للبداية</div>
+      </div>
+      <div class="laptop-path" onclick="selectPath(this,'arm')" id="path-arm">
+        <div style="font-size:1.4rem;margin-bottom:8px;">⚡</div>
+        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px;">ARM SBC مخصص</div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;">تصميم PCB كاملة حول معالج ARM مختار بنفسك</div>
+        <div style="margin-top:10px;font-size:10px;font-family:'Space Mono',monospace;color:var(--gold);">⚠ متقدم</div>
+      </div>
+      <div class="laptop-path" onclick="selectPath(this,'riscv')" id="path-riscv">
+        <div style="font-size:1.4rem;margin-bottom:8px;">🔬</div>
+        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px;">RISC-V مفتوح المصدر</div>
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;">مستقبل الهاردوير المفتوح — معالج مفتوح المصدر بالكامل</div>
+        <div style="margin-top:10px;font-size:10px;font-family:'Space Mono',monospace;color:var(--accent);">🔬 تجريبي / ابحاثي</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PATH DETAILS -->
+  <div style="max-width:780px;margin:0 auto 40px;">
+    <div id="detail-som" class="path-detail">
+      <div style="background:var(--panel);border:1px solid rgba(16,185,129,0.3);border-radius:16px;padding:24px;">
+        <div style="font-weight:700;font-size:1rem;color:var(--green);margin-bottom:16px;">🧩 مسار SOM + Carrier Board — الأنسب لك</div>
+        <p style="font-size:0.85rem;color:var(--muted);line-height:1.8;margin-bottom:16px;">
+          تأخذ Module جاهز مثل <strong style="color:var(--text)">Raspberry Pi CM4</strong> أو <strong style="color:var(--text)">NVIDIA Jetson Orin NX</strong> وتصمم أنت الـ carrier board التي تحتوي على الشاشة، البطارية، الكيبورد، USB، HDMI، WiFi — تماماً كما تصمم PCB لـ STM32 لكن أكبر وأعقد.
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+          <div>
+            <div style="font-size:11px;font-family:'Space Mono',monospace;color:var(--accent);margin-bottom:8px;">// المكونات الرئيسية</div>
+            <div style="font-size:0.82rem;display:grid;gap:6px;">
+              <div>🧠 <strong>Raspberry Pi CM4</strong> — المعالج + RAM + Storage</div>
+              <div>🔋 <strong>BQ25713 / BQ40Z80</strong> — إدارة البطارية</div>
+              <div>🖥️ <strong>eDP Display Controller</strong> — تحكم الشاشة</div>
+              <div>⌨️ <strong>EC Microcontroller</strong> — Keyboard + Touchpad</div>
+              <div>📡 <strong>Intel AX210</strong> — WiFi 6 + Bluetooth</div>
+              <div>🔌 <strong>USB-C PD Controller</strong> — الشحن والـ ports</div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px;font-family:'Space Mono',monospace;color:var(--accent);margin-bottom:8px;">// مشاريع مرجعية حقيقية</div>
+            <div style="font-size:0.82rem;display:grid;gap:6px;">
+              <div>🖥️ <strong>MNT Reform</strong> — لابتوب مفتوح المصدر بالكامل</div>
+              <div>📟 <strong>Novena Laptop</strong> — بُني يدوياً من الصفر</div>
+              <div>🔧 <strong>Framework Laptop</strong> — مودولار مفتوح جزئياً</div>
+              <div>🍓 <strong>Pi-Top</strong> — لابتوب على Raspberry Pi</div>
+            </div>
+          </div>
+        </div>
+        <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:14px;">
+          <div style="font-size:11px;font-family:'Space Mono',monospace;color:var(--green);margin-bottom:6px;">// التكلفة التقريبية</div>
+          <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:0.82rem;">
+            <div>CM4 (8GB/32GB): <span style="color:var(--gold)">~80$</span></div>
+            <div>PCB تصنيع (JLCPCB): <span style="color:var(--gold)">~60$</span></div>
+            <div>شاشة 13" eDP: <span style="color:var(--gold)">~80$</span></div>
+            <div>بطارية LiPo + شحن: <span style="color:var(--gold)">~50$</span></div>
+            <div>هيكل ألمنيوم: <span style="color:var(--gold)">~80$</span></div>
+            <div>باقي المكونات: <span style="color:var(--gold)">~150$</span></div>
+            <div><strong>الإجمالي: <span style="color:var(--green)">~500$</span></strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="detail-arm" class="path-detail" style="display:none;">
+      <div style="background:var(--panel);border:1px solid rgba(245,158,11,0.3);border-radius:16px;padding:24px;">
+        <div style="font-weight:700;font-size:1rem;color:var(--gold);margin-bottom:16px;">⚡ مسار ARM SBC مخصص</div>
+        <p style="font-size:0.85rem;color:var(--muted);line-height:1.8;margin-bottom:16px;">
+          تختار معالج ARM مثل <strong style="color:var(--text)">RK3588</strong> أو <strong style="color:var(--text)">i.MX 8M Plus</strong> وتصمم PCB كاملة حوله — DDR5 RAM، eMMC، PCIE، USB 3.0. هذا ما تفعله شركات مثل Pine64 وRockchip. يتطلب High-Speed PCB design وSignal Integrity المتقدم.
+        </p>
+        <div style="font-size:11px;font-family:'Space Mono',monospace;color:var(--gold);margin-bottom:8px;">// متطلبات إضافية بعد الخطة</div>
+        <div style="display:grid;gap:8px;font-size:0.83rem;">
+          <div>📐 DDR Memory routing — impedance controlled traces، differential pairs</div>
+          <div>🔬 High-Speed PCB — 6-8 طبقات، controlled impedance، via stitching</div>
+          <div>🐧 U-Boot Bootloader + Device Tree — تخصيص Linux للمعالج</div>
+          <div>⚡ PMIC تعقيد — معالجات ARM تحتاج 15-20 voltage rail مختلف</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="detail-riscv" class="path-detail" style="display:none;">
+      <div style="background:var(--panel);border:1px solid rgba(0,212,255,0.3);border-radius:16px;padding:24px;">
+        <div style="font-weight:700;font-size:1rem;color:var(--accent);margin-bottom:16px;">🔬 مسار RISC-V مفتوح المصدر</div>
+        <p style="font-size:0.85rem;color:var(--muted);line-height:1.8;margin-bottom:16px;">
+          RISC-V هو مستقبل الهاردوير المفتوح — معالج مفتوح المصدر بالكامل لا تملكه أي شركة. يمكنك تصميم معالجك على FPGA ثم بناء لابتوب حوله. مشاريع مثل <strong style="color:var(--text)">VisionFive 2</strong> و<strong style="color:var(--text)">StarFive JH7110</strong> متاحة اليوم.
+        </p>
+        <div style="background:rgba(0,212,255,0.06);border-radius:8px;padding:12px;font-size:0.82rem;">
+          <div style="color:var(--accent);margin-bottom:6px;font-family:'Space Mono',monospace;font-size:10px;">// ما يمكنك فعله</div>
+          <div>تصميم RISC-V core بسيط على FPGA (Verilog/VHDL) → تشغيل Linux عليه → بناء لابتوب حوله. هذا مستوى جامعات MIT وBerkeley.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASES -->
+  <div style="max-width:780px;margin:0 auto 40px;">
+    <div style="font-size:0.85rem;color:var(--muted);margin-bottom:14px;font-family:'Space Mono',monospace;letter-spacing:1px;">// مراحل بناء اللابتوب (بعد إنهاء الخطة الرئيسية)</div>
+
+    <div class="phase" id="lphase1">
+      <div class="phase-header" onclick="togglePhase('lphase1')">
+        <span class="phase-num">LAPTOP 01</span>
+        <span class="phase-title">تعلم المهارات الإضافية المطلوبة</span>
+        <div class="phase-meta"><span class="phase-duration">⏱ 2-3 أشهر</span><span class="phase-toggle">▼</span></div>
+      </div>
+      <div class="phase-body">
+        <div class="topics-grid">
+          <div class="topic-card">
+            <div class="topic-icon">📐</div>
+            <div class="topic-name">High-Speed PCB Design</div>
+            <div class="topic-en">Signal Integrity</div>
+            <div class="topic-desc">Impedance matching، Differential pairs، DDR routing، Via stitching — ما لا تكفيه KiCad العادي</div>
+          </div>
+          <div class="topic-card">
+            <div class="topic-icon">🐧</div>
+            <div class="topic-name">Linux Kernel + Drivers</div>
+            <div class="topic-en">Embedded Linux</div>
+            <div class="topic-desc">Device Tree، U-Boot، كتابة driver لهاردوير مخصص، Buildroot أو Yocto</div>
+          </div>
+          <div class="topic-card">
+            <div class="topic-icon">⚡</div>
+            <div class="topic-name">Power Management IC</div>
+            <div class="topic-en">PMIC & Battery</div>
+            <div class="topic-desc">BQ series، شحن LiPo، fuel gauge، تنظيم جهد متعدد المراحل</div>
+          </div>
+          <div class="topic-card">
+            <div class="topic-icon">🖥️</div>
+            <div class="topic-name">Display Interfaces</div>
+            <div class="topic-en">eDP / MIPI DSI</div>
+            <div class="topic-desc">eDP للشاشات الداخلية، HDMI، MIPI CSI للكاميرا</div>
+          </div>
+          <div class="topic-card">
+            <div class="topic-icon">⌨️</div>
+            <div class="topic-name">Embedded Controller</div>
+            <div class="topic-en">EC Firmware</div>
+            <div class="topic-desc">برمجة EC (STM32 صغير) للـ Keyboard، Touchpad، Power button، Thermal</div>
+          </div>
+          <div class="topic-card">
+            <div class="topic-icon">📦</div>
+            <div class="topic-name">الهيكل الميكانيكي</div>
+            <div class="topic-en">Mechanical Enclosure</div>
+            <div class="topic-desc">Fusion 360 لتصميم الهيكل، طباعة 3D أو تصنيع ألمنيوم CNC</div>
+          </div>
+        </div>
+        <div class="resources-title">// مصادر مخصصة</div>
+        <div class="resources-grid">
+          <a href="https://www.youtube.com/@PhilsLab" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>Phil's Lab — High Speed PCB Design</a>
+          <a href="https://www.youtube.com/watch?v=BVE254VJxeM" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>DDR4 PCB Layout Tutorial</a>
+          <a href="https://elinux.org/Main_Page" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>elinux.org — Embedded Linux Wiki</a>
+          <a href="https://buildroot.org/" target="_blank" class="resource-link"><span class="resource-type rt-tool">TOOL</span>Buildroot — بناء Linux مخصص</a>
+          <a href="https://www.yoctoproject.org/" target="_blank" class="resource-link"><span class="resource-type rt-tool">TOOL</span>Yocto Project — Linux للهاردوير المخصص</a>
+          <a href="https://github.com/MNT-Research/reform" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>MNT Reform — كود مفتوح المصدر كامل</a>
+        </div>
+        <div class="search-terms">
+          <div class="search-terms-title">// ابحث بهذه المصطلحات</div>
+          <div class="terms-wrap">
+            <span class="term">high speed PCB design DDR tutorial</span>
+            <span class="term">signal integrity differential pairs</span>
+            <span class="term">embedded Linux device tree tutorial</span>
+            <span class="term">U-Boot bootloader custom board</span>
+            <span class="term">BQ25713 battery charger design</span>
+            <span class="term">eDP display interface schematic</span>
+            <span class="term">laptop embedded controller firmware</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase" id="lphase2">
+      <div class="phase-header" onclick="togglePhase('lphase2')">
+        <span class="phase-num">LAPTOP 02</span>
+        <span class="phase-title">تصميم الـ Schematic الكامل</span>
+        <div class="phase-meta"><span class="phase-duration">⏱ 1-2 شهر</span><span class="phase-toggle">▼</span></div>
+      </div>
+      <div class="phase-body">
+        <p style="color:var(--muted);font-size:0.85rem;margin-bottom:16px;line-height:1.7">ارسم كل دائرة قبل أن تلمس PCB. Schematic سيئ = PCB فاشلة = 60$ ضائعة في التصنيع.</p>
+        <div style="display:grid;gap:10px;font-size:0.85rem;margin-bottom:16px;">
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px;">
+            <div style="color:var(--accent);font-family:'Space Mono',monospace;font-size:11px;margin-bottom:8px;">الـ Schematic ينقسم لـ 6 أجزاء:</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div>1️⃣ Power Tree — كل مصادر الجهد</div>
+              <div>2️⃣ SOM/Processor وتوصيلاته</div>
+              <div>3️⃣ Memory — DDR4/5 + eMMC</div>
+              <div>4️⃣ Display + Camera interfaces</div>
+              <div>5️⃣ USB + Thunderbolt + IO</div>
+              <div>6️⃣ EC + Keyboard + Touchpad</div>
+            </div>
+          </div>
+        </div>
+        <div class="resources-title">// أدوات الـ Schematic</div>
+        <div class="resources-grid">
+          <a href="https://www.kicad.org/" target="_blank" class="resource-link"><span class="resource-type rt-tool">TOOL</span>KiCad 7+ — للـ Schematic والـ PCB</a>
+          <a href="https://github.com/MNT-Research/reform/tree/main/reform2-mainboard-pcb" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>MNT Reform Schematic — مثال حقيقي</a>
+          <a href="https://datasheets.raspberrypi.com/cm4/cm4-datasheet.pdf" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>CM4 Datasheet — المرجع الأساسي</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase" id="lphase3">
+      <div class="phase-header" onclick="togglePhase('lphase3')">
+        <span class="phase-num">LAPTOP 03</span>
+        <span class="phase-title">تصميم الـ PCB وتصنيعها</span>
+        <div class="phase-meta"><span class="phase-duration">⏱ 2-3 أشهر</span><span class="phase-toggle">▼</span></div>
+      </div>
+      <div class="phase-body">
+        <div style="display:grid;gap:8px;font-size:0.85rem;margin-bottom:16px;">
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px;display:flex;gap:10px;align-items:flex-start;">
+            <span style="color:var(--gold);font-family:'Space Mono',monospace;font-size:11px;white-space:nowrap;">STEP 1</span>
+            <span>ابدأ بـ 4 طبقات ثم انتقل لـ 6 إذا احتجت — JLCPCB يصنع 6 طبقات بـ 30-60$</span>
+          </div>
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px;display:flex;gap:10px;align-items:flex-start;">
+            <span style="color:var(--gold);font-family:'Space Mono',monospace;font-size:11px;white-space:nowrap;">STEP 2</span>
+            <span>Controlled Impedance للـ DDR والـ USB — اطلبها من JLCPCB عند الطلب</span>
+          </div>
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px;display:flex;gap:10px;align-items:flex-start;">
+            <span style="color:var(--gold);font-family:'Space Mono',monospace;font-size:11px;white-space:nowrap;">STEP 3</span>
+            <span>اطلب الـ PCB بدون لحام أولاً (bare board) للتحقق من الأبعاد والـ Connectors</span>
+          </div>
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px;display:flex;gap:10px;align-items:flex-start;">
+            <span style="color:var(--gold);font-family:'Space Mono',monospace;font-size:11px;white-space:nowrap;">STEP 4</span>
+            <span>JLCPCB Assembly لمكونات SMD الصغيرة — وافعل اللحام اليدوي للكبيرة بنفسك</span>
+          </div>
+        </div>
+        <div class="resources-grid">
+          <a href="https://jlcpcb.com/" target="_blank" class="resource-link"><span class="resource-type rt-tool">TOOL</span>JLCPCB — تصنيع PCB رخيص ومتميز</a>
+          <a href="https://www.pcbway.com/" target="_blank" class="resource-link"><span class="resource-type rt-tool">TOOL</span>PCBWay — بديل للـ prototyping</a>
+          <a href="https://www.youtube.com/watch?v=35Yu4e8Zt_Q" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>Laptop Mainboard PCB Layout Guide</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase" id="lphase4">
+      <div class="phase-header" onclick="togglePhase('lphase4')">
+        <span class="phase-num">LAPTOP 04</span>
+        <span class="phase-title">البرمجة — من Bootloader لـ OS</span>
+        <div class="phase-meta"><span class="phase-duration">⏱ 2-3 أشهر</span><span class="phase-toggle">▼</span></div>
+      </div>
+      <div class="phase-body">
+        <div class="topics-grid">
+          <div class="topic-card">
+            <div class="topic-icon">🚀</div>
+            <div class="topic-name">U-Boot Bootloader</div>
+            <div class="topic-en">Primary Bootloader</div>
+            <div class="topic-desc">تخصيص U-Boot للـ CM4 أو معالجك — تعريف كل الـ peripherals</div>
+          </div>
+          <div class="topic-card">
+            <div class="topic-icon">🐧</div>
+            <div class="topic-name">Linux Kernel مخصص</div>
+            <div class="topic-en">Custom Kernel</div>
+            <div class="topic-desc">Buildroot أو Yocto لبناء نظام خفيف خاص بلابتوبك</div>
+          </div>
+          <div class="topic-card">
+            <div class="topic-icon">⌨️</div>
+            <div class="topic-name">EC Firmware</div>
+            <div class="topic-en">Embedded Controller</div>
+            <div class="topic-desc">STM32 صغير يتحكم في الكيبورد والـ Touchpad والـ Power Management</div>
+          </div>
+          <div class="topic-card">
+            <div class="topic-icon">🖥️</div>
+            <div class="topic-name">تشغيل OS كامل</div>
+            <div class="topic-en">Full OS Boot</div>
+            <div class="topic-desc">Debian أو Ubuntu ARM على هاردوير بنيته بيدك — اللحظة الأروع</div>
+          </div>
+        </div>
+        <div class="resources-grid">
+          <a href="https://u-boot.readthedocs.io/" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>U-Boot Documentation الرسمية</a>
+          <a href="https://www.yoctoproject.org/docs/" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>Yocto Project Documentation</a>
+          <a href="https://github.com/system76/ec" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>System76 EC Firmware — مفتوح المصدر</a>
+          <a href="https://github.com/MNT-Research/reform-system-controller" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>MNT Reform System Controller</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase" id="lphase5">
+      <div class="phase-header" onclick="togglePhase('lphase5')">
+        <span class="phase-num">LAPTOP 05</span>
+        <span class="phase-title">الهيكل الميكانيكي والتجميع النهائي</span>
+        <div class="phase-meta"><span class="phase-duration">⏱ 1-2 شهر</span><span class="phase-toggle">▼</span></div>
+      </div>
+      <div class="phase-body">
+        <p style="color:var(--muted);font-size:0.85rem;margin-bottom:16px;line-height:1.7">
+          الهيكل هو ما يجعله "لابتوب" حقيقياً. ثلاثة خيارات حسب ميزانيتك:
+        </p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:16px;">
+          <div style="border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--bg2);">
+            <div style="color:var(--green);font-weight:700;margin-bottom:6px;">🖨️ طباعة 3D</div>
+            <div style="font-size:0.8rem;color:var(--muted);">الأسهل والأرخص — PLA أو PETG — جودة Prototype ممتازة</div>
+            <div style="margin-top:6px;font-size:11px;color:var(--gold);">التكلفة: 10-20$</div>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--bg2);">
+            <div style="color:var(--gold);font-weight:700;margin-bottom:6px;">🔩 ألمنيوم CNC</div>
+            <div style="font-size:0.8rem;color:var(--muted);">جودة احترافية — خدمات CNC online مثل SendCutSend</div>
+            <div style="margin-top:6px;font-size:11px;color:var(--gold);">التكلفة: 100-200$</div>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--bg2);">
+            <div style="color:var(--accent);font-weight:700;margin-bottom:6px;">♻️ هيكل جاهز</div>
+            <div style="font-size:0.8rem;color:var(--muted);">تفكيك لابتوب قديم واستخدام هيكله — مثالي للنموذج الأول</div>
+            <div style="margin-top:6px;font-size:11px;color:var(--gold);">التكلفة: 20-50$</div>
+          </div>
+        </div>
+        <div class="resources-grid">
+          <a href="https://www.sendcutsend.com/" target="_blank" class="resource-link"><span class="resource-type rt-tool">TOOL</span>SendCutSend — قطع معدنية CNC</a>
+          <a href="https://www.youtube.com/watch?v=TyGSE3YWIow" target="_blank" class="resource-link"><span class="resource-type rt-video">VIDEO</span>DIY Laptop Assembly Guide</a>
+          <a href="https://hackaday.io/projects/tag/laptop" target="_blank" class="resource-link"><span class="resource-type rt-site">SITE</span>Hackaday — مشاريع لابتوب DIY</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHAT YOU CAN VS CANT -->
+  <div style="max-width:780px;margin:0 auto 40px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div style="background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.25);border-radius:14px;padding:20px;">
+        <div style="color:var(--green);font-weight:700;margin-bottom:14px;font-size:0.95rem;">✅ ما ستستطيع فعله</div>
+        <div style="display:grid;gap:8px;font-size:0.83rem;color:var(--muted);">
+          <div>✓ تصميم PCB متعددة الطبقات كاملة</div>
+          <div>✓ تشغيل Linux على هاردوير مخصص</div>
+          <div>✓ برمجة نظام الطاقة والشحن</div>
+          <div>✓ كتابة EC firmware من الصفر</div>
+          <div>✓ دمج WiFi، USB-C، HDMI</div>
+          <div>✓ تصميم هيكل ألمنيوم احترافي</div>
+          <div>✓ لابتوب ARM يعمل بـ Linux كامل</div>
+        </div>
+      </div>
+      <div style="background:rgba(239,68,68,0.05);border:1px solid rgba(239,68,68,0.2);border-radius:14px;padding:20px;">
+        <div style="color:#f87171;font-weight:700;margin-bottom:14px;font-size:0.95rem;">❌ ما لا يمكن لأحد فعله منفرداً</div>
+        <div style="display:grid;gap:8px;font-size:0.83rem;color:var(--muted);">
+          <div>✗ تصنيع معالج x86 (Intel/AMD)</div>
+          <div>✗ بناء DRAM chips من الصفر</div>
+          <div>✗ تصنيع شاشة OLED أو IPS</div>
+          <div>✗ محاكاة أداء M3 أو Snapdragon</div>
+          <div>✗ تصنيع SSD بتقنية NAND</div>
+          <div style="font-size:0.78rem;color:rgba(100,116,139,0.6);margin-top:4px;">هذه تحتاج مصانع بمليارات الدولارات</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSPIRATION PROJECTS -->
+  <div style="max-width:780px;margin:0 auto;">
+    <div style="font-size:0.85rem;color:var(--muted);margin-bottom:14px;font-family:'Space Mono',monospace;letter-spacing:1px;">// مشاريع ألهمت آلاف المهندسين</div>
+    <div class="resources-grid">
+      <a href="https://mntre.com/media/reform_md/2020-05-08-UE33bRKi/mntreform2.html" target="_blank" class="resource-link">
+        <span class="resource-type rt-site">SITE</span>MNT Reform 2 — لابتوب مفتوح المصدر بالكامل
+      </a>
+      <a href="https://www.crowdsupply.com/sutajio-kosagi/novena" target="_blank" class="resource-link">
+        <span class="resource-type rt-site">SITE</span>Novena Laptop — بُني يدوياً من مهندسَين
+      </a>
+      <a href="https://frame.work/en/US/blog/framework-laptop-16-teardown" target="_blank" class="resource-link">
+        <span class="resource-type rt-site">SITE</span>Framework Laptop — تصميم مودولار مفتوح
+      </a>
+      <a href="https://hackaday.io/project/19268-diy-laptop" target="_blank" class="resource-link">
+        <span class="resource-type rt-site">SITE</span>Hackaday DIY Laptop Projects
+      </a>
+      <a href="https://github.com/system76/thelio-io" target="_blank" class="resource-link">
+        <span class="resource-type rt-site">SITE</span>System76 — هاردوير مفتوح المصدر
+      </a>
+      <a href="https://www.pine64.org/pinebook-pro/" target="_blank" class="resource-link">
+        <span class="resource-type rt-site">SITE</span>PineBook Pro — لابتوب ARM مجتمعي
+      </a>
+    </div>
+  </div>
+
+</div><!-- end laptop -->
+
+</div><!-- end content -->
+
+<section class="contact-footer" id="contact">
+  <div class="contact-wrap">
+    <div class="contact-eyebrow">GET IN TOUCH</div>
+    <h2 class="contact-title">لديك سؤال أو تريد <span class="grad">التعاون؟</span></h2>
+    <p class="contact-sub">تواصل معي مباشرة عبر أي من القنوات التالية — أرد عادة خلال 24 ساعة.</p>
+
+    <div class="contact-grid">
+      <a class="contact-card c-phone" href="tel:+212716473082" aria-label="اتصل عبر الهاتف">
+        <span class="contact-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </span>
+        <span class="contact-label">هاتف / واتساب</span>
+        <span class="contact-value">+212 716‑473‑082</span>
+      </a>
+
+      <a class="contact-card c-mail" href="mailto:mokhliselkhomci@gmail.com" aria-label="راسلني عبر البريد الإلكتروني">
+        <span class="contact-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        </span>
+        <span class="contact-label">البريد الإلكتروني</span>
+        <span class="contact-value">mokhliselkhomci@gmail.com</span>
+      </a>
+
+      <a class="contact-card c-insta" href="https://instagram.com/hadee_alquloob" target="_blank" rel="noopener" aria-label="تابعني على إنستغرام">
+        <span class="contact-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+        </span>
+        <span class="contact-label">إنستغرام</span>
+        <span class="contact-value">@hadee_alquloob</span>
+      </a>
+    </div>
+
+    <div class="contact-cta-row">
+      <a class="contact-cta primary" href="mailto:mokhliselkhomci@gmail.com">راسلني الآن</a>
+      <a class="contact-cta ghost" href="https://instagram.com/hadee_alquloob" target="_blank" rel="noopener">تابعني على إنستغرام</a>
+    </div>
+  </div>
+
+  <div class="contact-bottom">
+    <span class="brand">AEROSPACE.ROADMAP</span>
+    <span class="dot">•</span>
+    <span>خارطة طريق شاملة من الصفر لهندسة الفضاء والهاردوير</span>
+    <span class="dot">•</span>
+    <span>© 2026 Mokhlis El Khomci</span>
+  </div>
+</section>
+
+<script>
+// NAV
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  var sec = document.getElementById('sec-' + name);
+  if (sec) sec.classList.add('active');
+  if (event && event.target) event.target.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+  if (name === 'laptop') {
+    setTimeout(function() {
+      buildSkillRings();
+      animateLaptopScore();
+    }, 50);
+  }
+}
+
+// PHASE TOGGLE
+function togglePhase(id) {
+  const p = document.getElementById(id);
+  p.classList.toggle('open');
+}
+
+// RESOURCE SEARCH
+function filterResources() {
+  const q = document.getElementById('resourceSearch').value.toLowerCase();
+  document.querySelectorAll('.res-item').forEach(item => {
+    const txt = (item.textContent + item.getAttribute('data-name')).toLowerCase();
+    item.style.display = txt.includes(q) ? 'flex' : 'none';
+  });
+}
+
+// COPY TERM
+function copyTerm(el) {
+  navigator.clipboard.writeText(el.textContent).then(() => {
+    const notif = document.getElementById('copyNotif');
+    notif.style.display = 'block';
+    setTimeout(() => notif.style.display = 'none', 2000);
+  });
+}
+
+// CHECKLIST
+const checkItems = [
+  // Phase 0
+  'أنهيت Calculus 1 (مشتقات)',
+  'أنهيت Calculus 2 (تكامل)',
+  'أنهيت الجبر الخطي',
+  'أنهيت المعادلات التفاضلية',
+  'أنهيت الفيزياء الميكانيكية',
+  'أنهيت الكهرباء والمغناطيسية',
+  // Phase 1
+  'أنهيت Python الأساسي',
+  'أنهيت C — Pointers والـ Memory',
+  'أنهيت C++ للـ Embedded',
+  'ثبّت وتعلمت أساسيات Linux',
+  // Phase 2
+  'فهمت نظرية الدوائر الكهربائية',
+  'فهمت الإلكترونيات الرقمية',
+  'أنجزت مشاريع Arduino الـ 8',
+  'تعلمت قراءة Schematics',
+  // Phase 3
+  'أنجزت أول مشروع على STM32',
+  'تعلمت I2C و SPI و UART',
+  'طبّقت FreeRTOS مع Tasks',
+  'صممت PCB بسيطة على KiCad',
+  // Phase 4
+  'فهمت وطبّقت PID Controller',
+  'أنجزت Bode Plot لنظام',
+  'تعلمت Fusion 360 التصميم',
+  'حاكيت نظام تحكم بـ Simulink',
+  'أنجزت مشروع الذراع الروبوتية',
+  // Phase 5
+  'فهمت نظرية الطيران للـ Quadcopter',
+  'ثبّت وجرّبت ArduPilot',
+  'بنيت Quadcopter وطار أول طيرة',
+  'برمجت Autonomous waypoints',
+  // Phase 6
+  'فهمت معادلة Tsiolkovsky',
+  'صممت صاروخاً على OpenRocket',
+  'فهمت نظام GNC للصواريخ',
+  'أضفت Telemetry لصاروخ حقيقي',
+  // Phase 7
+  'أنهيت ميكانيكا المدارات',
+  'جرّبت GMAT من NASA',
+  'صممت CubeSat على الورق',
+  'تعلمت Link Budget للاتصالات الفضائية',
+  // عام
+  'بنيت محفظة مشاريع على GitHub',
+  'انضممت لمجتمع ArduPilot/PX4',
+  'قرأت Rocket Propulsion Elements',
+  'شاركت في مسابقة هندسية',
+  'أنجزت مشروع CubeSat تكاملي',
+  // لابتوب
+  'تعلمت High-Speed PCB Design وSignal Integrity',
+  'تعلمت Device Tree وLinux Kernel للـ Embedded',
+  'فهمت PMIC وإدارة البطارية (BQ series)',
+  'تعلمت eDP وMIPI DSI للشاشات',
+  'صممت Schematic كامل لنظام SOM',
+  'صنّعت PCB 4-طبقات أو أكثر',
+  'شغّلت Linux على هاردوير بنيته بيدك',
+  'كتبت EC Firmware من الصفر',
+  'صممت هيكل اللابتوب ثلاثي الأبعاد',
+  'أنجزت اللابتوب الأول يعمل بالكامل'
+];
+
+const STORAGE_KEY = 'aerospace_checklist';
+
+function loadChecklist() {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  const ul = document.getElementById('checklistEl');
+  ul.innerHTML = '';
+  checkItems.forEach((item, i) => {
+    const checked = saved[i] || false;
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <div class="check-box ${checked ? 'checked' : ''}" onclick="toggleCheck(${i})">${checked ? '✓' : ''}</div>
+      <span class="check-text ${checked ? 'checked' : ''}">${item}</span>
+    `;
+    ul.appendChild(li);
+  });
+  updateProgress();
+}
+
+function toggleCheck(i) {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  saved[i] = !saved[i];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  loadChecklist();
+}
+
+function updateProgress() {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  const done = Object.values(saved).filter(Boolean).length;
+  const total = checkItems.length;
+  document.getElementById('checkProgress').textContent = done + ' / ' + total;
+  const pct = (done / total * 100).toFixed(0);
+  document.getElementById('checkProgressBar').style.width = pct + '%';
+}
+
+loadChecklist();
+
+// ANIMATE progress bars on load
+setTimeout(() => {
+  document.querySelectorAll('.progress-fill').forEach(el => {
+    el.style.width = el.getAttribute('data-target') || el.style.width;
+  });
+}, 500);
+
+// Open first phase by default
+document.getElementById('phase0').classList.add('open');
+
+// ===== LAPTOP SKILL RINGS =====
+function buildSkillRings() {
+  const wraps = document.querySelectorAll('.laptop-skill-bar');
+  wraps.forEach(wrap => {
+    const label = wrap.getAttribute('data-label');
+    const val = parseInt(wrap.getAttribute('data-val'));
+    const color = wrap.getAttribute('data-color');
+    const r = 28, cx = 34, cy = 34;
+    const circ = 2 * Math.PI * r;
+    const dash = (val / 100) * circ;
+    wrap.innerHTML = `
+      <div class="skill-ring-wrap">
+        <div style="position:relative;width:68px;height:68px;">
+          <svg width="68" height="68" viewBox="0 0 68 68">
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="5"/>
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="5"
+              stroke-dasharray="${circ}" stroke-dashoffset="${circ}"
+              style="transition:stroke-dashoffset 1.4s ease;transform:rotate(-90deg);transform-origin:50% 50%;"
+              class="ring-arc" data-dash="${circ - dash}"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:${color};">${val}%</div>
+        </div>
+        <div class="skill-ring-label">${label}</div>
+      </div>`;
+  });
+  setTimeout(function() {
+    document.querySelectorAll('.ring-arc').forEach(arc => {
+      arc.style.strokeDashoffset = arc.getAttribute('data-dash');
+    });
+  }, 100);
+}
+
+// ===== LAPTOP SCORE COUNTER =====
+function animateLaptopScore() {
+  const el = document.getElementById('laptopScore');
+  if (!el) return;
+  let n = 0;
+  const target = 85;
+  const step = () => {
+    n = Math.min(n + 2, target);
+    el.textContent = n + '%';
+    if (n < target) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// ===== PATH SELECTOR =====
+function selectPath(el, id) {
+  document.querySelectorAll('.laptop-path').forEach(p => p.classList.remove('active-path'));
+  el.classList.add('active-path');
+  document.querySelectorAll('.path-detail').forEach(d => d.style.display = 'none');
+  const det = document.getElementById('detail-' + id);
+  if (det) det.style.display = 'block';
+}
+</script>
+</body>
+</html>
